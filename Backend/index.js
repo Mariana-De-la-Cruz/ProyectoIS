@@ -1,0 +1,96 @@
+const express = require("express");
+const mysql = require("mysql2");
+const bcrypt = require("bcryptjs");
+const bodyParser = require("body-parser");
+require('dotenv').config({ path: './Backend/.env' });
+const cors = require("cors");
+
+const app = express();
+app.use(express.json());
+app.use(cors());
+
+// Conexión a la base de datos
+const db = mysql.createConnection({
+  host: process.env.HOST,
+  user: process.env.USER,
+  password: process.env.PASSWORD,
+  database: process.env.DATABASE,
+  port: process.env.DB_PORT || 3306
+});
+
+db.connect(err => {
+  if (err) throw err;
+  console.log("Conectado a MySQL");
+});
+
+console.log({
+  HOST: process.env.HOST,
+  USER: process.env.USER,
+  PASSWORD: process.env.PASSWORD,
+  DATABASE: process.env.DATABASE,
+  DB_PORT: process.env.DB_PORT
+});
+
+//Registrar un nuevo administrador
+app.post("/registro", async (req, res) => {
+  const { nombre, correo, contrasena } = req.body;
+  
+  //Validar que los datos estén presentes
+  if (!nombre || !correo || !contrasena) {
+    return res.status(400).json({ mensaje: "Faltan datos obligatorios" });
+  }
+
+  try {
+    const hash = await bcrypt.hash(contrasena, 10);
+
+    const sql = "INSERT INTO ADMINISTRADOR_USUARIO (nombre, correo_electronico, contrasena) VALUES (?, ?, ?)";
+    db.query(sql, [nombre, correo, hash], (err, result) => {
+      if (err) {
+        console.error(err);
+        return res.status(500).json({ mensaje: "Error al registrar usuario" });
+      }
+      res.json({ mensaje: "Usuario registrado correctamente" });
+    });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ mensaje: "Error interno del servidor" });
+  }
+});
+
+//Iniciar sesión (LOGIN)
+app.post("/login", async (req, res) => {
+  try {
+    const { correo, contrasena } = req.body;
+
+    if (!correo || !contrasena) {
+      return res.status(400).json({ mensaje: "Faltan datos" });
+    }
+
+    const sql = "SELECT * FROM ADMINISTRADOR_USUARIO WHERE correo_electronico = ?";
+    db.query(sql, [correo], async (err, results) => {
+      if (err) return res.status(500).json({ mensaje: "Error en la base de datos" });
+
+      if (results.length === 0) {
+        return res.status(401).json({ mensaje: "Correo no registrado" });
+      }
+
+      const user = results[0];
+      const match = await bcrypt.compare(contrasena, user.contrasena);
+
+      if (match) {
+        res.json({ mensaje: "Inicio de sesión exitoso", usuario: user.nombre });
+      } else {
+        res.status(401).json({ mensaje: "Contraseña incorrecta" });
+      }
+    });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ mensaje: "Error interno del servidor" });
+  }
+});
+
+const PORT = process.env.PORT || 3000;
+
+app.listen(PORT, () => {
+  console.log("🚀 Servidor corriendo en http://localhost:3000");
+});
