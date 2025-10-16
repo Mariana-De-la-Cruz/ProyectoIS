@@ -31,20 +31,20 @@ console.log({
   DB_PORT: process.env.DB_PORT
 });
 
-//Registrar un nuevo administrador
+//Registrar un nuevo usuario
 app.post("/registro", async (req, res) => {
-  const { nombre, correo, contrasena } = req.body;
+  const { nombre, correo, contrasena, rol } = req.body;
   
   //Validar que los datos estén presentes
-  if (!nombre || !correo || !contrasena) {
+  if (!nombre || !correo || !contrasena || !rol) {
     return res.status(400).json({ mensaje: "Faltan datos obligatorios" });
   }
 
   try {
     const hash = await bcrypt.hash(contrasena, 10);
 
-    const sql = "INSERT INTO ADMINISTRADOR_USUARIO (nombre, correo_electronico, contrasena) VALUES (?, ?, ?)";
-    db.query(sql, [nombre, correo, hash], (err, result) => {
+    const sql = "INSERT INTO ADMINISTRADOR_USUARIO (nombre, correo_electronico, contrasena, rol) VALUES (?, ?, ?, ?)";
+    db.query(sql, [nombre, correo, hash, rol], (err, result) => {
       if (err) {
         console.error(err);
         return res.status(500).json({ mensaje: "Error al registrar usuario" });

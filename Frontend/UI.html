@@ -13,14 +13,15 @@
   <!-- Login -->
   <div class="login-container" id="loginScreen">
     <h3 class="text-center mb-4"><i class="bi bi-truck"></i> Gestión de Logística</h3>
-    <form onsubmit="event.preventDefault(); showDashboard();">
+    
+    <form onsubmit="event.preventDefault(); login();">
       <div class="mb-3">
         <label class="form-label">Correo electrónico</label>
-        <input type="email" class="form-control" placeholder="usuario@empresa.com" required />
+        <input type="email" id="correoLog" class="form-control" placeholder="usuario@empresa.com" required />
       </div>
       <div class="mb-4">
         <label class="form-label">Contraseña</label>
-        <input type="password" class="form-control" placeholder="********" required />
+        <input type="password" id="contrasenaLog" class="form-control" placeholder="********" required />
       </div>
       <button type="submit" class="btn btn-primary w-100 btn-lg">Iniciar Sesión</button>
     </form>
@@ -219,22 +220,23 @@
         <!-- Gestión de Usuarios -->
         <div id="usuarios" class="d-none">
           <h2 class="section-title">👥 Gestión de Usuarios</h2>
-          <form class="row g-3 mb-4">
+
+          <form id="formRegistro" class="row g-3 mb-4">
             <div class="col-md-6">
               <label class="form-label">Nombre completo</label>
-              <input type="text" class="form-control" placeholder="Nombre del usuario" />
+              <input id="nombre" type="text" class="form-control" placeholder="Nombre del usuario" />
             </div>
             <div class="col-md-6">
               <label class="form-label">Correo electrónico</label>
-              <input type="email" class="form-control" placeholder="usuario@empresa.com" />
+              <input id ="correo" type="email" class="form-control" placeholder="usuario@empresa.com" />
             </div>
             <div class="col-md-6">
               <label class="form-label">Contraseña</label>
-              <input type="password" class="form-control" placeholder="********" />
+              <input id="contrasena" type="password" class="form-control" placeholder="********" />
             </div>
             <div class="col-md-6">
               <label class="form-label">Rol</label>
-              <select class="form-select">
+              <select id="rol" class="form-select">
                 <option value="admin">Administrador</option>
                 <option value="user">Usuario</option>
               </select>
