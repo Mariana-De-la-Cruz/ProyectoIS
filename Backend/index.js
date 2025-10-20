@@ -15,7 +15,7 @@ const db = mysql.createConnection({
   user: process.env.USER,
   password: process.env.PASSWORD,
   database: process.env.DATABASE,
-  port: process.env.DB_PORT || 3306
+  port: process.env.DB_PORT || 3307
 });
 
 db.connect(err => {
@@ -88,6 +88,80 @@ app.post("/login", async (req, res) => {
     res.status(500).json({ mensaje: "Error interno del servidor" });
   }
 });
+
+app.post("/embarque", async (req, res) => {
+  try {
+    const { estado,destino,nombre_cliente,vehiculo,administradorid } = req.body;
+
+    if (!estado || !destino || !nombre_cliente || !vehiculo || administradorid ) {
+      return res.status(400).json({ mensaje: "Faltan datos" });
+    }
+
+    const sql = "INSERT INTO embarque (id,estado,destino,nombre_cliente,vehiculo,adminsitrador_id)";
+    db.query(sql, [estado,destino,nombre_cliente,vehiculo,administradorid], async (err, results) => {
+      if (err) {
+            console.error('Error al insertar datos:', err);
+            return res.status(500).json({ mensaje: 'Error al guardar los datos en la base de datos.' });
+        }
+
+        res.json({ mensaje: 'Datos guardados correctamente.', id: results.insertId });
+      
+    });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ mensaje: "Error interno del servidor" });
+  }
+});
+
+app.post("/producto", async (req, res) => {
+  try {
+    const { nombre_producto, cantidad, peso, administradorid } = req.body;
+
+    if (!nombre_producto || !cantidad || !peso || !administradorid ) {
+      return res.status(400).json({ mensaje: "Faltan datos" });
+    }
+
+    const sql = "INSERT INTO producto (identificador,nombre_prodcuto, cantidad, peso, adminsitrador_id)";
+    db.query(sql, [nombre_producto,cantidad,peso,administradorid], async (err, results) => {
+      if (err) {
+            console.error('Error al insertar datos:', err);
+            return res.status(500).json({ mensaje: 'Error al guardar los datos en la base de datos.' });
+        }
+
+        res.json({ mensaje: 'Datos guardados correctamente.', id: results.insertId });
+      
+    });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ mensaje: "Error interno del servidor" });
+  }
+});
+
+app.post("/recibo", async (req, res) => {
+  try {
+    const {fecha, monto,acciones, embarque_id} = req.body;
+
+    if (!fecha || !monto || !acciones || !embarque_id ) {
+      return res.status(400).json({ mensaje: "Faltan datos" });
+    }
+
+    const sql = "INSERT INTO recibo (id,fecha,monto,acciones, embarque_id)";
+    db.query(sql, [fecha,monto,acciones,embarque_id], async (err, results) => {
+      if (err) {
+            console.error('Error al insertar datos:', err);
+            return res.status(500).json({ mensaje: 'Error al guardar los datos en la base de datos.' });
+        }
+
+        res.json({ mensaje: 'Datos guardados correctamente.', id: results.insertId });
+      
+    });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ mensaje: "Error interno del servidor" });
+  }
+});
+
+
 
 const PORT = process.env.PORT || 3000;
 

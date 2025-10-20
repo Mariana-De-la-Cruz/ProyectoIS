@@ -15,7 +15,7 @@ function logout() {
 }
 
 // Inicio de sesión
-const URL = "http://localhost:8000/login"
+const URL = "http://localhost:3000/login"
 
 function login(){
   const correo = document.getElementById("correoLog").value;
@@ -72,6 +72,28 @@ async function registroU() {
     }
   });
 }
+
+function embarque_ingresar(){
+  const correo = document.getElementById("correoLog").value;
+  const contrasena = document.getElementById("contrasenaLog").value;
+
+  fetch(URL,{
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({correo, contrasena})
+  })
+  .then (res => res.json())
+  .then (respuesta => {
+     if (respuesta.mensaje === "Inicio de sesión exitoso") {
+      showDashboard();
+    } else {
+      alert(respuesta.mensaje);
+    }
+  })
+  .catch(err => console.error('Hubo un problema al iniciar sesión', err));
+}
+
+
 
 // Ejecutar la función automáticamente al cargar la página
 document.addEventListener("DOMContentLoaded", registroU);
