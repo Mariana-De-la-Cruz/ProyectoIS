@@ -23,13 +23,13 @@ db.connect(err => {
   console.log("Conectado a MySQL");
 });
 
-console.log({
+/*console.log({
   HOST: process.env.HOST,
   USER: process.env.USER,
   PASSWORD: process.env.PASSWORD,
   DATABASE: process.env.DATABASE,
   DB_PORT: process.env.DB_PORT
-});
+});*/
 
 //Registrar un nuevo usuario
 app.post("/registro", async (req, res) => {
@@ -57,6 +57,68 @@ app.post("/registro", async (req, res) => {
   }
 });
 
+// Obtener todos los usuarios registrados
+app.get("/usuarios", (req, res) => {
+  const sql = "SELECT identificador AS id, nombre, correo_electronico AS correo, rol FROM ADMINISTRADOR_USUARIO";
+  db.query(sql, (err, results) => {
+    if (err) {
+      console.error(err);
+      return res.status(500).json({ mensaje: "Error al obtener los usuarios" });
+    }
+    res.json(results);
+  });
+});
+
+// Eliminar usuarios
+app.delete("/usuarios/:id", (req, res) => {
+  const { id } = req.params;
+  const sql = "DELETE FROM ADMINISTRADOR_USUARIO WHERE identificador = ?";
+  db.query(sql, [id], (err, result) => {
+    if (err) {
+      console.error(err);
+      return res.status(500).json({ mensaje: "Error al eliminar usuario" });
+    }
+    res.json({ mensaje: "Usuario eliminado correctamente" });
+  });
+});
+
+// Editar usuarios
+app.patch("/usuarios/:id", (req, res) => {
+  const { id } = req.params;
+  const { nombre, correo, rol } = req.body;
+
+  const campos = [];
+  const valores = [];
+
+  if (nombre) {
+    campos.push("nombre = ?");
+    valores.push(nombre);
+  }
+  if (correo) {
+    campos.push("correo_electronico = ?");
+    valores.push(correo);
+  }
+  if (rol) {
+    campos.push("rol = ?");
+    valores.push(rol);
+  }
+
+  if (campos.length === 0) {
+    return res.status(400).json({ mensaje: "No hay campos para actualizar" });
+  }
+
+  const sql = `UPDATE ADMINISTRADOR_USUARIO SET ${campos.join(", ")} WHERE identificador = ?`;
+  valores.push(id);
+
+  db.query(sql, valores, (err, result) => {
+    if (err) {
+      console.error(err);
+      return res.status(500).json({ mensaje: "Error al actualizar usuario" });
+    }
+    res.json({ mensaje: "Usuario actualizado correctamente" });
+  });
+});
+
 //Iniciar sesión (LOGIN)
 app.post("/login", async (req, res) => {
   try {
@@ -78,7 +140,9 @@ app.post("/login", async (req, res) => {
       const match = await bcrypt.compare(contrasena, user.contrasena);
 
       if (match) {
-        res.json({ mensaje: "Inicio de sesión exitoso", usuario: user.nombre });
+        res.json({ mensaje: "Inicio de sesión exitoso", 
+          usuario: user.nombre,
+          rol: user.rol});
       } else {
         res.status(401).json({ mensaje: "Contraseña incorrecta" });
       }
@@ -166,5 +230,5 @@ app.post("/recibo", async (req, res) => {
 const PORT = process.env.PORT || 3000;
 
 app.listen(PORT, () => {
-  console.log("🚀 Servidor corriendo en http://localhost:3000");
+  console.log("🚀 Servidor corriendo en http://localhost:8000");
 });
