@@ -107,7 +107,7 @@ app.patch("/usuarios/:id", (req, res) => {
     return res.status(400).json({ mensaje: "No hay campos para actualizar" });
   }
 
-  const sql = `UPDATE ADMINISTRADOR_USUARIO SET ${campos.join(", ")} WHERE identificador = ?`;
+  const sql = `UPDATE ADMINISTRADOR_USUARIO SET ${campos.join(", ")} WHERE id = ?`;
   valores.push(id);
 
   db.query(sql, valores, (err, result) => {
@@ -161,7 +161,7 @@ app.post("/embarque", async (req, res) => {
       return res.status(400).json({ mensaje: "Faltan datos" });
     }
 
-    const sql = "INSERT INTO embarque (id,estado,destino,nombre_cliente,vehiculo,adminsitrador_id)";
+    const sql = "INSERT INTO embarque (estado,destino,nombre_cliente,vehiculo,adminsitrador_id)";
     db.query(sql, [estado,destino,nombre_cliente,vehiculo,administradorid], async (err, results) => {
       if (err) {
             console.error('Error al insertar datos:', err);
@@ -185,7 +185,7 @@ app.post("/producto", async (req, res) => {
       return res.status(400).json({ mensaje: "Faltan datos" });
     }
 
-    const sql = "INSERT INTO producto (identificador,nombre_prodcuto, cantidad, peso, adminsitrador_id)";
+    const sql = "INSERT INTO producto (nombre_prodcuto, cantidad, peso, adminsitrador_id)";
     db.query(sql, [nombre_producto,cantidad,peso,administradorid], async (err, results) => {
       if (err) {
             console.error('Error al insertar datos:', err);
@@ -209,7 +209,7 @@ app.post("/recibo", async (req, res) => {
       return res.status(400).json({ mensaje: "Faltan datos" });
     }
 
-    const sql = "INSERT INTO recibo (id,fecha,monto,acciones, embarque_id)";
+    const sql = "INSERT INTO recibo (fecha,monto,acciones, embarque_id)";
     db.query(sql, [fecha,monto,acciones,embarque_id], async (err, results) => {
       if (err) {
             console.error('Error al insertar datos:', err);
@@ -224,11 +224,100 @@ app.post("/recibo", async (req, res) => {
     res.status(500).json({ mensaje: "Error interno del servidor" });
   }
 });
+//catalogo de vehiculos
+app.post("/catalogo_V", async (req, res) => {
+  try {
+    const {TIPO_Vehiculo,medidas,capacidad} = req.body;
+
+    if (!TIPO_Vehiculo || !medidas || !capacidad) {
+      return res.status(400).json({ mensaje: "Faltan datos" });
+    }
+
+    const sql = "INSERT INTO CATALOGO_VEHICULOS (tipo_carro,medidas,capacidad_carga) VALUES (?, ?, ?)";
+    db.query(sql, [TIPO_Vehiculo,medidas,capacidad], async (err, results) => {
+      if (err) {
+            console.error('Error al insertar datos:', err);
+            return res.status(500).json({ mensaje: 'Error al guardar los datos en la base de datos.' });
+        }
+
+        res.json({ mensaje: 'Datos guardados correctamente.', id: results.insertId });
+      
+    });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ mensaje: "Error interno del servidor" });
+  }
+});
+// Obtener todos los vehiculos registrados
+app.get("/vehiculos", (req, res) => {
+  const sql = "SELECT id,tipo_carro, medidas, capacidad_carga FROM CATALOGO_VEHICULOS";
+  db.query(sql, (err, results) => {
+    if (err) {
+      console.error(err);
+      return res.status(500).json({ mensaje: "Error al obtener los vehiculos" });
+    }
+    res.json(results);
+  });
+});
+
+
+
+// Eliminar usuarios
+app.delete("/vehiculos/:id", (req, res) => {
+  const { id } = req.params;
+  const sql = "DELETE FROM CATALOGO_VEHICULOS WHERE id = ?";
+  db.query(sql, [id], (err, result) => {
+    if (err) {
+      console.error(err);
+      return res.status(500).json({ mensaje: "Error al eliminar el vehiculo" });
+    }
+    res.json({ mensaje: "Vehiculo eliminado correctamente" });
+  });
+});
+
+// Editar vehiculos
+app.patch("/vehiculos/:id", (req, res) => {
+  const { id } = req.params;
+  const { TIPO_Vehiculo, medidas, capacidad_carga } = req.body;
+
+  const campos = [];
+  const valores = [];
+
+  if (TIPO_Vehiculo) {
+    campos.push("tipo_carro = ?");
+    valores.push(TIPO_Vehiculo);
+  }
+  if (medidas) {
+    campos.push("medidas = ?");
+    valores.push(medidas);
+  }
+  if (capacidad_carga) {
+    campos.push("capacidad_carga = ?");
+    valores.push(capacidad_carga);
+  }
+
+  if (campos.length === 0) {
+    return res.status(400).json({ mensaje: "No hay campos para actualizar" });
+  }
+
+  const sql = `UPDATE CATALOGO_VEHICULOS SET ${campos.join(", ")} WHERE id = ?`;
+  valores.push(id);
+
+  db.query(sql, valores, (err, result) => {
+    if (err) {
+      console.error(err);
+      return res.status(500).json({ mensaje: "Error al actualizar el vehiculo" });
+    }
+    res.json({ mensaje: "vehiculo actualizado correctamente" });
+  });
+});
+
+
 
 
 
 const PORT = process.env.PORT || 3000;
 
 app.listen(PORT, () => {
-  console.log("🚀 Servidor corriendo en http://localhost:8000");
+  console.log("🚀 Servidor corriendo en http://localhost:3000");
 });

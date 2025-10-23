@@ -176,27 +176,28 @@
 
         <!-- Catálogo de Vehículos -->
         <div id="catalogo" class="d-none">
-          <h2 class="section-title">🚛 Catálogo de Vehículos</h2>
-          <form class="row g-3 mb-4">
+          <h2 class="section-title">🚛 Catálogo  Vehículos</h2>
+
+          <form id="FromCatalogo" class="row g-3 mb-4" onsubmit="event.preventDefault(); catalago_V_ingresar();">
             <div class="col-md-6">
               <label class="form-label">Tipo de Vehículo</label>
-              <input type="text" class="form-control" placeholder="Camión, Van, Trailer..." />
+              <input id="tipo_vehiculo" type="text" class="form-control" placeholder="Camión, Van, Trailer..." />
             </div>
             <div class="col-md-3">
               <label class="form-label">Medidas</label>
-              <input type="text" class="form-control" placeholder="Largo x Ancho x Alto" />
+              <input id="medidas_vehiculo" type="text" class="form-control" placeholder="Largo x Ancho x Alto" />
             </div>
             <div class="col-md-3">
               <label class="form-label">Capacidad</label>
-              <input type="text" class="form-control" placeholder="Kg / Toneladas" />
+              <input id="capacidad_vehiculo" type="text" class="form-control" placeholder="Kg / Toneladas" />
             </div>
             <div class="col-12">
-              <button class="btn btn-primary w-100 btn-lg"><i class="bi bi-plus-circle"></i> Agregar Vehículo</button>
+              <button type="submit" class="btn btn-primary w-100 btn-lg"><i class="bi bi-plus-circle"></i> Agregar Vehículo</button>
             </div>
           </form>
 
           <h4 class="mb-3">📋 Lista de Vehículos</h4>
-          <table class="table table-hover shadow-sm">
+          <table class="table table-hover shadow-sm" id="tablaVehiculos">
             <thead>
               <tr>
                 <th>ID</th>
@@ -207,7 +208,6 @@
               </tr>
             </thead>
             <tbody>
-              <tr><td>V001</td><td>Camión</td><td>10x3x4 m</td><td>5 Ton</td>
                 <td>
                   <button class="btn btn-warning btn-sm"><i class="bi bi-pencil"></i></button>
                   <button class="btn btn-danger btn-sm"><i class="bi bi-trash"></i></button>
@@ -221,7 +221,7 @@
         <div id="usuarios" class="d-none">
           <h2 class="section-title">👥 Gestión de Usuarios</h2>
 
-          <form id="formRegistro" class="row g-3 mb-4">
+          <form id="formRegistro" class="row g-3 mb-4" onsubmit="event.preventDefault(); agregarUsuario();">
             <div class="col-md-6">
               <label class="form-label">Nombre completo</label>
               <input id="nombre" type="text" class="form-control" placeholder="Nombre del usuario" />
@@ -242,7 +242,7 @@
               </select>
             </div>
             <div class="col-12">
-              <button class="btn btn-primary w-100 btn-lg"><i class="bi bi-plus-circle"></i> Registrar Usuario</button>
+              <button type="submit" class="btn btn-primary w-100 btn-lg"><i class="bi bi-plus-circle"></i> Registrar Usuario</button>
             </div>
           </form>
 
