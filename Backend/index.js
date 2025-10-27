@@ -4,10 +4,16 @@ const bcrypt = require("bcryptjs");
 const bodyParser = require("body-parser");
 require('dotenv').config({ path: './Backend/.env' });
 const cors = require("cors");
+const session = require("express-session");
 
 const app = express();
 app.use(express.json());
-app.use(cors());
+app.use(cors(
+  {
+  origin: "http://127.0.0.1:5500", // para que funcione el incio de sesion 
+  credentials: true
+}
+));
 
 // Conexión a la base de datos
 const db = mysql.createConnection({
@@ -22,6 +28,14 @@ db.connect(err => {
   if (err) throw err;
   console.log("Conectado a MySQL");
 });
+
+// Configuración de sesión
+app.use(session({
+  secret: "id de sesion",
+  resave: false,
+  saveUninitialized: true,
+  cookie: { secure: false } // poner true si usas HTTPS
+}));
 
 /*console.log({
   HOST: process.env.HOST,
@@ -139,10 +153,15 @@ app.post("/login", async (req, res) => {
       const user = results[0];
       const match = await bcrypt.compare(contrasena, user.contrasena);
 
+
       if (match) {
+        req.session.ultimaSesionId = user.identificador;
+
         res.json({ mensaje: "Inicio de sesión exitoso", 
           usuario: user.nombre,
-          rol: user.rol});
+          rol: user.rol,
+          id: user.identificador
+        });
       } else {
         res.status(401).json({ mensaje: "Contraseña incorrecta" });
       }
@@ -153,16 +172,25 @@ app.post("/login", async (req, res) => {
   }
 });
 
-app.post("/embarque", async (req, res) => {
-  try {
-    const { estado,destino,nombre_cliente,vehiculo,administradorid } = req.body;
+//--------------------------------------------------------------------------------------------------------------
 
-    if (!estado || !destino || !nombre_cliente || !vehiculo || administradorid ) {
+//ingresar los embarques
+app.post("/embarque_ingresar", async (req, res) => {
+  try {
+    const { estado,destino,nombre_cliente,fecha_salida,fecha_llegada,vehiculo,Sesion_Persona} = req.body;
+
+
+    if (!estado || !destino || !nombre_cliente || !vehiculo || !fecha_salida || !fecha_llegada || !Sesion_Persona ) {
+
       return res.status(400).json({ mensaje: "Faltan datos" });
     }
 
-    const sql = "INSERT INTO embarque (estado,destino,nombre_cliente,vehiculo,adminsitrador_id)";
-    db.query(sql, [estado,destino,nombre_cliente,vehiculo,administradorid], async (err, results) => {
+    const sql = `
+      INSERT INTO embarque (estado, destino, nombre_cliente, fecha_salida, fecha_llegada, vehiculo, administrador_id)
+      VALUES (?, ?, ?, ?, ?, ?, ?)
+    `;
+
+    db.query(sql, [estado,destino,nombre_cliente,fecha_salida,fecha_llegada,vehiculo,Sesion_Persona], async (err, results) => {
       if (err) {
             console.error('Error al insertar datos:', err);
             return res.status(500).json({ mensaje: 'Error al guardar los datos en la base de datos.' });
@@ -176,6 +204,108 @@ app.post("/embarque", async (req, res) => {
     res.status(500).json({ mensaje: "Error interno del servidor" });
   }
 });
+
+// Obtener todos los embarques registrados
+app.get("/embarque", (req, res) => {
+  const sql = "SELECT id,estado, destino, nombre_cliente,fecha_salida,fecha_llegada, vehiculo, administrador_id FROM embarque";
+  db.query(sql, (err, results) => {
+    if (err) {
+      console.error(err);
+      return res.status(500).json({ mensaje: "Error al obtener los embarques" });
+    }
+    res.json(results);
+  });
+});
+
+
+// Eliminar usuarios
+app.delete("/embarque/:id", (req, res) => {
+  const { id } = req.params;
+  const sql = "DELETE FROM embarque WHERE id = ?";
+  db.query(sql, [id], (err, result) => {
+    if (err) {
+      console.error(err);
+      return res.status(500).json({ mensaje: "Error al eliminar el embarques" });
+    }
+    res.json({ mensaje: "embarque eliminado correctamente" });
+  });
+});
+
+// Editar embarque
+app.patch("/embarque/:id", (req, res) => {
+  const { id } = req.params;
+  const { estado, destino, cliente ,fecha_salida,fecha_llegada, vehiculo, administrador_id } = req.body;
+
+  const campos = [];
+  const valores = [];
+
+  if (estado) {
+    campos.push("estado = ?");
+    valores.push(estado);
+  }
+  
+  if (destino) {
+    campos.push("destino = ?");
+    valores.push(destino);
+  }
+
+  if (cliente) {
+    campos.push("nombre_cliente = ?");
+    valores.push(cliente);
+  }
+   if (fecha_salida) {
+    campos.push("fecha_salida = ?");
+    valores.push(fecha_salida);
+  }
+
+   if (fecha_llegada) {
+    campos.push("fecha_llegada = ?");
+    valores.push(fecha_llegada);
+  }
+  
+   if (vehiculo) {
+    campos.push("vehiculo = ?");
+    valores.push(vehiculo);
+  }
+
+   if (administrador_id) {
+    campos.push("administrador_id = ?");
+    valores.push(administrador_id);
+  }
+
+  if (campos.length === 0) {
+    return res.status(400).json({ mensaje: "No hay campos para actualizar" });
+  }
+
+  const sql = `UPDATE embarque SET ${campos.join(", ")} WHERE id = ?`;
+  valores.push(id);
+
+  db.query(sql, valores, (err, result) => {
+    if (err) {
+      console.error(err);
+      return res.status(500).json({ mensaje: "Error al actualizar el embarque" });
+    }
+    res.json({ mensaje: "embarque actualizado correctamente" });
+  });
+});
+
+app.get("/embarques_llaves_vehiculo", (req, res) => {
+  const sql = "SELECT id, tipo_carro FROM CATALOGO_VEHICULOS";
+  db.query(sql, (err, results) => {
+    if (err) {
+      console.error("Error al obtener los vehículos:", err);
+      return res.status(500).json({ mensaje: "Error al cargar los vehículos" });
+    }
+    res.json(results);
+  });
+});
+
+
+
+
+
+
+//----------------------------------------------------------------------------------------
 
 app.post("/producto", async (req, res) => {
   try {
@@ -201,6 +331,8 @@ app.post("/producto", async (req, res) => {
   }
 });
 
+//--------------------------------------------------------------------------------------------------------------
+//catalago de recibos
 app.post("/recibo", async (req, res) => {
   try {
     const {fecha, monto,acciones, embarque_id} = req.body;
@@ -224,31 +356,8 @@ app.post("/recibo", async (req, res) => {
     res.status(500).json({ mensaje: "Error interno del servidor" });
   }
 });
-//catalogo de vehiculos
-app.post("/catalogo_V", async (req, res) => {
-  try {
-    const {TIPO_Vehiculo,medidas,capacidad} = req.body;
 
-    if (!TIPO_Vehiculo || !medidas || !capacidad) {
-      return res.status(400).json({ mensaje: "Faltan datos" });
-    }
-
-    const sql = "INSERT INTO CATALOGO_VEHICULOS (tipo_carro,medidas,capacidad_carga) VALUES (?, ?, ?)";
-    db.query(sql, [TIPO_Vehiculo,medidas,capacidad], async (err, results) => {
-      if (err) {
-            console.error('Error al insertar datos:', err);
-            return res.status(500).json({ mensaje: 'Error al guardar los datos en la base de datos.' });
-        }
-
-        res.json({ mensaje: 'Datos guardados correctamente.', id: results.insertId });
-      
-    });
-  } catch (error) {
-    console.error(error);
-    res.status(500).json({ mensaje: "Error interno del servidor" });
-  }
-});
-// Obtener todos los vehiculos registrados
+// Obtener todos los recibos registrados
 app.get("/vehiculos", (req, res) => {
   const sql = "SELECT id,tipo_carro, medidas, capacidad_carga FROM CATALOGO_VEHICULOS";
   db.query(sql, (err, results) => {
@@ -259,7 +368,6 @@ app.get("/vehiculos", (req, res) => {
     res.json(results);
   });
 });
-
 
 
 // Eliminar usuarios
@@ -313,7 +421,97 @@ app.patch("/vehiculos/:id", (req, res) => {
 });
 
 
+//----------------------------------------------------------------------------------------
+//catalogo de vehiculos
+app.post("/catalogo_V", async (req, res) => {
+  try {
+    const {TIPO_Vehiculo,medidas,capacidad} = req.body;
 
+    if (!TIPO_Vehiculo || !medidas || !capacidad) {
+      return res.status(400).json({ mensaje: "Faltan datos" });
+    }
+
+    const sql = "INSERT INTO CATALOGO_VEHICULOS (tipo_carro,medidas,capacidad_carga) VALUES (?, ?, ?)";
+    db.query(sql, [TIPO_Vehiculo,medidas,capacidad], async (err, results) => {
+      if (err) {
+            console.error('Error al insertar datos:', err);
+            return res.status(500).json({ mensaje: 'Error al guardar los datos en la base de datos.' });
+        }
+
+        res.json({ mensaje: 'Datos guardados correctamente.', id: results.insertId });
+      
+    });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ mensaje: "Error interno del servidor" });
+  }
+});
+
+// Obtener todos los vehiculos registrados
+app.get("/vehiculos", (req, res) => {
+  const sql = "SELECT id,tipo_carro, medidas, capacidad_carga FROM CATALOGO_VEHICULOS";
+  db.query(sql, (err, results) => {
+    if (err) {
+      console.error(err);
+      return res.status(500).json({ mensaje: "Error al obtener los vehiculos" });
+    }
+    res.json(results);
+  });
+});
+
+
+// Eliminar usuarios
+app.delete("/vehiculos/:id", (req, res) => {
+  const { id } = req.params;
+  const sql = "DELETE FROM CATALOGO_VEHICULOS WHERE id = ?";
+  db.query(sql, [id], (err, result) => {
+    if (err) {
+      console.error(err);
+      return res.status(500).json({ mensaje: "Error al eliminar el vehiculo" });
+    }
+    res.json({ mensaje: "Vehiculo eliminado correctamente" });
+  });
+});
+
+// Editar vehiculos
+app.patch("/vehiculos/:id", (req, res) => {
+  const { id } = req.params;
+  const { TIPO_Vehiculo, medidas, capacidad_carga } = req.body;
+
+  const campos = [];
+  const valores = [];
+
+  if (TIPO_Vehiculo) {
+    campos.push("tipo_carro = ?");
+    valores.push(TIPO_Vehiculo);
+  }
+  if (medidas) {
+    campos.push("medidas = ?");
+    valores.push(medidas);
+  }
+  if (capacidad_carga) {
+    campos.push("capacidad_carga = ?");
+    valores.push(capacidad_carga);
+  }
+
+  if (campos.length === 0) {
+    return res.status(400).json({ mensaje: "No hay campos para actualizar" });
+  }
+
+  const sql = `UPDATE CATALOGO_VEHICULOS SET ${campos.join(", ")} WHERE id = ?`;
+  valores.push(id);
+
+  db.query(sql, valores, (err, result) => {
+    if (err) {
+      console.error(err);
+      return res.status(500).json({ mensaje: "Error al actualizar el vehiculo" });
+    }
+    res.json({ mensaje: "vehiculo actualizado correctamente" });
+  });
+});
+
+
+//----------------------------------------------------------------------------------------
 
 
 const PORT = process.env.PORT || 3000;

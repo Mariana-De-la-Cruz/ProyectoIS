@@ -81,46 +81,56 @@
         <!-- Embarques -->
         <div id="embarques" class="d-none">
           <h2 class="section-title">🚚 Gestión de Embarques</h2>
-          <form class="row g-3 mb-4">
+          <form id="FormEmbarque" class="row g-3 mb-4" onsubmit="event.preventDefault(); embarque_ingresar();">
             <div class="col-md-6">
               <label class="form-label">Cliente</label>
               <input id="nombre_cliente" type="text" class="form-control" placeholder="Nombre del cliente" />
             </div>
             <div class="col-md-6">
-              <label class="form-label">Vehículo</label>
-              <input id="" type="text" class="form-control" placeholder="Tipo o placas" />
+              <label class="form-label">vehiculo</label>
+              <select id="vehiculoSeleccion" class="form-select">
+              </select>
             </div>
             <div class="col-md-6">
               <label class="form-label">Destino</label>
-              <input type="text" class="form-control" placeholder="Ciudad destino" />
+              <input id="destino" type="text" class="form-control" placeholder="Ciudad destino" />
             </div>
             <div class="col-md-3">
               <label class="form-label">Fecha de salida</label>
-              <input type="date" class="form-control" />
+              <input id="fecha_salida" type="date" class="form-control" />
             </div>
             <div class="col-md-3">
               <label class="form-label">Fecha de llegada</label>
-              <input type="date" class="form-control" />
+              <input id="fecha_llegada" type="date" class="form-control" />
             </div>
+
+             <div class="col-md-3">
+              <label class="form-label">Estado</label>
+              <input id="estado" type="text" class="form-control" />
+            </div>
+            
+            
             <div class="col-12">
               <button class="btn btn-primary w-100 btn-lg"><i class="bi bi-plus-circle"></i> Registrar Embarque</button>
             </div>
           </form>
 
           <h4 class="mb-3">📦 Lista de Embarques</h4>
-          <table class="table table-hover shadow-sm">
+          <table id="TablaEmbarques" class="table table-hover shadow-sm">
             <thead>
               <tr>
                 <th>ID</th>
                 <th>Cliente</th>
                 <th>Vehículo</th>
                 <th>Destino</th>
+                <th>Fecha de salida</th>
+                <th>Fecha de entrada</th>
                 <th>Estado</th>
+                <th>Establecido por:</th>
               </tr>
             </thead>
             <tbody>
-              <tr><td>001</td><td>LogiTrans</td><td>Camión A12</td><td>Monterrey</td><td><span class="badge bg-warning">En ruta</span></td></tr>
-              <tr><td>002</td><td>CargaMax</td><td>Camión B44</td><td>Guadalajara</td><td><span class="badge bg-success">Entregado</span></td></tr>
+              
             </tbody>
           </table>
         </div>
@@ -128,7 +138,26 @@
         <!-- Recibos -->
         <div id="recibos" class="d-none">
           <h2 class="section-title">📄 Gestión de Recibos</h2>
-          <button class="btn btn-primary btn-lg mb-3"><i class="bi bi-file-earmark-plus"></i> Crear Recibo</button>
+
+          <form id="RecibosForm" class="row g-3 mb-4" onsubmit="event.preventDefault(); catalago_V_ingresar();">
+            <div class="col-md-6">
+              <label class="form-label">Tipo de Vehículo</label>
+              <input id="as" type="text" class="form-control" placeholder="Camión, Van, Trailer..." />
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">Medidas</label>
+              <input id="d" type="text" class="form-control" placeholder="Largo x Ancho x Alto" />
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">Capacidad</label>
+              <input id="f" type="text" class="form-control" placeholder="Kg / Toneladas" />
+            </div>
+            <div class="col-12">
+              <button type="submit" class="btn btn-primary w-100 btn-lg"><i class="bi bi-plus-circle"></i> Crear recibo</button>
+            </div>
+          </form>
+         
+         
           <table class="table table-striped shadow-sm">
             <thead>
               <tr>
@@ -183,14 +212,17 @@
               <label class="form-label">Tipo de Vehículo</label>
               <input id="tipo_vehiculo" type="text" class="form-control" placeholder="Camión, Van, Trailer..." />
             </div>
+
             <div class="col-md-3">
               <label class="form-label">Medidas</label>
               <input id="medidas_vehiculo" type="text" class="form-control" placeholder="Largo x Ancho x Alto" />
             </div>
+
             <div class="col-md-3">
               <label class="form-label">Capacidad</label>
               <input id="capacidad_vehiculo" type="text" class="form-control" placeholder="Kg / Toneladas" />
             </div>
+            
             <div class="col-12">
               <button type="submit" class="btn btn-primary w-100 btn-lg"><i class="bi bi-plus-circle"></i> Agregar Vehículo</button>
             </div>

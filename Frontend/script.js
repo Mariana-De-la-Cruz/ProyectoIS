@@ -39,8 +39,10 @@ function logout() {
 }
 
 // Inicio de sesión
-const URL = "http://localhost:3000/login"
+const URL = "http://localhost:3000/login";
+//Guardar quien hizo el inicio de sesion ya sea usuario o admin
 
+var Sesion_Persona = "";
 function login(){
   const correo = document.getElementById("correoLog").value;
   const contrasena = document.getElementById("contrasenaLog").value;
@@ -53,6 +55,7 @@ function login(){
   .then (res => res.json())
   .then (respuesta => {
      if (respuesta.mensaje === "Inicio de sesión exitoso") {
+Sesion_Persona = respuesta.id;
        // Guarda el rol temporalmente en el navegador
       localStorage.setItem("rol", respuesta.rol);
 
@@ -68,8 +71,9 @@ function login(){
       // Cargar usuarios solo si es admin
       if (respuesta.rol === "admin") {
       cargarUsuarios();
-      cargarvehiculos()
-
+      cargarvehiculos();
+      cargarVehiculosSelect();
+      cargarembarques();
   }
     } else {
       alert(respuesta.mensaje);
@@ -229,6 +233,7 @@ function agregarEventosBotones() {
   });
 }
 
+
 // Mostrar el módulo de gestión de usuarios
 function mostrarModuloUsuarios() {
   document.getElementById("dashboard").classList.add("d-none");
@@ -236,7 +241,7 @@ function mostrarModuloUsuarios() {
   cargarUsuarios();
 }
 
-
+//----------------------------------------------------------------------------------------------------------------------------------
 
 // Agrega nueva fila a la tabla de catalogo_vehiculo
 function agregarFilaVehiculo(id, tipo, medidas, capacidad) {
@@ -382,7 +387,183 @@ function catalago_V_ingresar(){
   .catch(err => console.error('Hubo un problema al ingresar el vehiculo', err));
 }
 
+//----------------------------------------------------------------------------------------------------------------------------------
 
+// Agrega nueva fila a la tabla de embarque
+function agregarFilaEmbarques(id, cliente, vehiculo, destino,fecha_salida,fecha_llegada,estado,Sesion_Persona) {
+  const tabla = document
+    .getElementById("tablaVehiculos")
+    .querySelector("tbody");
+
+  const fila = document.createElement("tr");
+
+  fila.innerHTML = `
+    <td>${id}</td>
+    <td>${cliente}</td>
+    <td>${vehiculo}</td>
+    <td>${destino}</td>
+    <td>${fecha_salida}</td>
+    <td>${fecha_llegada}</td>
+    <td><span class="badge bg-warning"> ${estado} </span></td>
+    <td>${Sesion_Persona}</td>
+    <td>
+      <button class="btn btn-warning btn-sm editar"><i class="bi bi-pencil"></i></button>
+      <button class="btn btn-danger btn-sm eliminar"><i class="bi bi-trash"></i></button>
+    </td>
+  `;
+
+  tabla.appendChild(fila);
+}
+
+let contador_catalogo_embarques=1;
+const URL_CATALOGO_EMBARQUES = "http://localhost:3000/embarque_ingresar";
+const URL_EMBARQUES = "http://localhost:3000/embarque";
+const URL_EMBARQUES_vehiculo = "http://localhost:3000/embarques_llaves_vehiculo";
+
+// Carga usuarios registrados en la tabla
+function cargarembarques() {
+  fetch(URL_EMBARQUES)
+    .then(res => res.json())
+    .then(data => {
+      const tbody = document.querySelector("#TablaEmbarques tbody");
+      tbody.innerHTML = ""; // limpiar tabla
+
+      data.forEach(embarque => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>U${String(embarque.id).padStart(3, "0")}</td>
+          <td>${embarque.nombre_cliente}</td>
+          <td>${embarque.vehiculo}</td>
+          <td>${embarque.destino}</td>
+          <td>${embarque.fecha_salida}</td>
+          <td>${embarque.fecha_llegada}</td>
+          <td><span class="badge bg-warning"> ${embarque.estado}</span></td>
+          <td>${embarque.administrador_id}</td>
+          <td>
+            <button class="btn btn-warning btn-sm btn-editar" data-id="${embarque.id}">
+              <i class="bi bi-pencil"></i>
+            </button>
+            <button class="btn btn-danger btn-sm btn-eliminar" data-id="${embarque.id}">
+              <i class="bi bi-trash"></i>
+            </button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      agregarEventosBotones_embarque();
+    })
+    .catch(err => console.error("Error al cargar el embarque:", err));
+}
+
+function agregarEventosBotones_embarque() {
+  // Editar embarque
+  document.querySelectorAll(".btn-editar").forEach(btn => {
+    btn.addEventListener("click", e => {
+      const id = e.target.closest("button").dataset.id;
+      const fila = e.target.closest("tr");
+      const cliente = fila.children[1].innerText;
+      const vehiculo = fila.children[2].innerText;
+      const destino = fila.children[3].innerText;
+      const fecha_salida = fila.children[4].innerText;
+      const fecha_llegada = fila.children[5].innerText;
+      const estado = fila.children[6].innerText;
+      const administrador_id = fila.children[6].innerText;
+
+      const nuevo_cliente = prompt("Nuevo cliente:", cliente);
+      const nueva_vehiculo = prompt("Nuevas vehiculo:", vehiculo);
+      const nueva_destino = prompt("Nueva destino:",destino );
+      const nueva_fecha_salida = prompt("Nueva fecha_salida:",fecha_salida );
+      const nueva_fecha_llegada = prompt("Nueva fecha_llegada:",fecha_llegada );
+      const nueva_estado = prompt("Nueva estado:",estado );
+      const nueva_administracion_id = prompt("Nueva edicion:",administrador_id );
+
+
+      if (nuevo_cliente && nueva_vehiculo && nueva_destino && nueva_fecha_salida && nueva_fecha_llegada && nueva_estado && adminsitrador_id  ) {
+        fetch(`${URL_EMBARQUES}/${id}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ cliente: nuevo_cliente, vehiculo: nueva_vehiculo, destino: nueva_destino, fecha_salida: nueva_fecha_salida, fecha_llegada:nueva_fecha_llegada, estado:nueva_estado,administrador_id: nueva_administracion_id })
+        })
+          .then(res => res.json())
+          .then(data => {
+            alert(data.mensaje);
+            cargarembarques();
+          })
+          .catch(err => console.error("Error al actualizar:", err));
+      }
+    });
+  });
+
+   // Eliminar embarque
+  document.querySelectorAll(".btn-eliminar").forEach(btn => {
+    btn.addEventListener("click", e => {
+      const id = e.target.closest("button").dataset.id;
+      if (confirm("¿Seguro que deseas eliminar este embarque?")) {
+        fetch(`${URL_EMBARQUES}/${id}`, { method: "DELETE" })
+          .then(res => res.json())
+          .then(data => {
+            alert(data.mensaje);
+            cargarembarques();
+          })
+          .catch(err => console.error("Error al eliminar:", err));
+      }
+    });
+  });
+}
+
+
+
+
+function embarque_ingresar(){
+  const destino = document.getElementById("destino").value;
+  const nombre_cliente = document.getElementById("nombre_cliente").value;
+  const fecha_salida = document.getElementById("fecha_salida").value;
+  const fecha_llegada = document.getElementById("fecha_llegada").value;
+  const vehiculo = document.getElementById("vehiculoSeleccion").value;
+  const estado = document.getElementById("estado").value;
+
+
+  const salidaSQL = new Date(fecha_salida).toISOString().split("T")[0];
+  const llegadaSQL = new Date(fecha_llegada).toISOString().split("T")[0];
+
+  fetch(URL_CATALOGO_EMBARQUES,{
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({estado,destino, nombre_cliente,fecha_salida:salidaSQL ,fecha_llegada:llegadaSQL,vehiculo,Sesion_Persona})
+  })
+  .then (res => res.json())
+  .then (respuesta => {
+     if (respuesta.mensaje === "Datos guardados correctamente.") {
+      // Si el backend devuelve el ID, úsalo. Si no, puedes generarlo temporalmente.
+        const id = respuesta.id || generarIdTemporal();
+        cargarembarques();
+        agregarFilaEmbarques(id,estado, destino, nombre_cliente, fecha_salida,fecha_llegada,vehiculo,Sesion_Persona);
+        document.getElementById("embarques").reset();
+        alert("embarque registrado correctamente");
+    } else {
+      alert(respuesta.mensaje);
+    }
+  })
+  .catch(err => console.error('Hubo un problema al ingresar el embarque', err));
+}
+
+function cargarVehiculosSelect() {
+  fetch(URL_EMBARQUES_vehiculo)
+    .then(res => res.json())
+    .then(data => {
+      const select = document.getElementById("vehiculoSeleccion");
+      select.innerHTML = ""; // limpia opciones previas
+
+      data.forEach(v => {
+        const option = document.createElement("option");
+        option.value = v.id; // ID será la llave foránea
+        option.textContent = v.tipo_carro;
+        select.appendChild(option);
+      });
+    })
+    .catch(err => console.error("Error al cargar vehículos:", err));
+}
 
 
 // Ejecutar la función automáticamente al cargar la página
