@@ -139,18 +139,19 @@
         <div id="recibos" class="d-none">
           <h2 class="section-title">📄 Gestión de Recibos</h2>
 
-          <form id="RecibosForm" class="row g-3 mb-4" onsubmit="event.preventDefault(); catalago_V_ingresar();">
+          <form id="RecibosForm" class="row g-3 mb-4" onsubmit="event.preventDefault(); recibo_ingresar();">
             <div class="col-md-6">
-              <label class="form-label">Tipo de Vehículo</label>
-              <input id="as" type="text" class="form-control" placeholder="Camión, Van, Trailer..." />
+              <label class="form-label">Embarque</label>
+              <select id="EmbarqueSeleccion" class="form-select">
+              </select> 
             </div>
             <div class="col-md-3">
-              <label class="form-label">Medidas</label>
-              <input id="d" type="text" class="form-control" placeholder="Largo x Ancho x Alto" />
+              <label class="form-label">Fecha</label>
+              <input id="fechaRecibos" type="date" class="form-control"/>
             </div>
             <div class="col-md-3">
-              <label class="form-label">Capacidad</label>
-              <input id="f" type="text" class="form-control" placeholder="Kg / Toneladas" />
+              <label class="form-label">Monto</label>
+              <input id="MontoRecibos" type="text" class="form-control" />
             </div>
             <div class="col-12">
               <button type="submit" class="btn btn-primary w-100 btn-lg"><i class="bi bi-plus-circle"></i> Crear recibo</button>
@@ -158,37 +159,17 @@
           </form>
          
          
-          <table class="table table-striped shadow-sm">
+          <table id="TablaRecibos" class="table table-striped shadow-sm">
             <thead>
               <tr>
                 <th>ID</th>
-                <th>Embarque</th>
                 <th>Fecha</th>
                 <th>Monto</th>
+                <th>Embarque</th>
                 <th>Acciones</th>
               </tr>
             </thead>
             <tbody>
-              <tr>
-                <td>R-001</td>
-                <td>001</td>
-                <td>2025-09-10</td>
-                <td>$12,000</td>
-                <td>
-                  <button class="btn btn-warning btn-sm"><i class="bi bi-pencil"></i></button>
-                  <button class="btn btn-danger btn-sm"><i class="bi bi-trash"></i></button>
-                </td>
-              </tr>
-              <tr>
-                <td>R-002</td>
-                <td>002</td>
-                <td>2025-09-15</td>
-                <td>$9,800</td>
-                <td>
-                  <button class="btn btn-warning btn-sm"><i class="bi bi-pencil"></i></button>
-                  <button class="btn btn-danger btn-sm"><i class="bi bi-trash"></i></button>
-                </td>
-              </tr>
             </tbody>
           </table>
         </div>
@@ -240,14 +221,12 @@
               </tr>
             </thead>
             <tbody>
-                <td>
-                  <button class="btn btn-warning btn-sm"><i class="bi bi-pencil"></i></button>
-                  <button class="btn btn-danger btn-sm"><i class="bi bi-trash"></i></button>
-                </td>
-              </tr>
             </tbody>
           </table>
         </div>
+        
+        
+        
 
         <!-- Gestión de Usuarios -->
         <div id="usuarios" class="d-none">

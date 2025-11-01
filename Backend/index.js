@@ -332,17 +332,30 @@ app.post("/producto", async (req, res) => {
 });
 
 //--------------------------------------------------------------------------------------------------------------
-//catalago de recibos
-app.post("/recibo", async (req, res) => {
-  try {
-    const {fecha, monto,acciones, embarque_id} = req.body;
 
-    if (!fecha || !monto || !acciones || !embarque_id ) {
+//obtener la llave foranea para que se muestre en una tabla despues
+app.get("/recibo_llaves_embarque", (req, res) => {
+  const sql = "SELECT id, nombre_cliente FROM embarque";
+  db.query(sql, (err, results) => {
+    if (err) {
+      console.error("Error al obtener los recibos:", err);
+      return res.status(500).json({ mensaje: "Error al cargar los recibos" });
+    }
+    res.json(results);
+  });
+});
+
+//insertar recibos
+app.post("/recibo_ingresar", async (req, res) => {
+  try {
+    const {fecha, monto, embarque_id} = req.body;
+
+    if (!fecha || !monto || !embarque_id ) {
       return res.status(400).json({ mensaje: "Faltan datos" });
     }
 
-    const sql = "INSERT INTO recibo (fecha,monto,acciones, embarque_id)";
-    db.query(sql, [fecha,monto,acciones,embarque_id], async (err, results) => {
+    const sql = "INSERT INTO recibo (fecha,monto, embarque_id) VALUES (?, ?, ?)";
+    db.query(sql, [fecha,monto,embarque_id], async (err, results) => {
       if (err) {
             console.error('Error al insertar datos:', err);
             return res.status(500).json({ mensaje: 'Error al guardar los datos en la base de datos.' });
@@ -358,57 +371,57 @@ app.post("/recibo", async (req, res) => {
 });
 
 // Obtener todos los recibos registrados
-app.get("/vehiculos", (req, res) => {
-  const sql = "SELECT id,tipo_carro, medidas, capacidad_carga FROM CATALOGO_VEHICULOS";
+app.get("/recibo", (req, res) => {
+  const sql = "SELECT id,fecha, monto, embarque_id FROM recibo";
   db.query(sql, (err, results) => {
     if (err) {
       console.error(err);
-      return res.status(500).json({ mensaje: "Error al obtener los vehiculos" });
+      return res.status(500).json({ mensaje: "Error al obtener los rrecibos" });
     }
     res.json(results);
   });
 });
 
 
-// Eliminar usuarios
-app.delete("/vehiculos/:id", (req, res) => {
+// Eliminar recibos
+app.delete("/recibo/:id", (req, res) => {
   const { id } = req.params;
-  const sql = "DELETE FROM CATALOGO_VEHICULOS WHERE id = ?";
+  const sql = "DELETE FROM recibo WHERE id = ?";
   db.query(sql, [id], (err, result) => {
     if (err) {
       console.error(err);
       return res.status(500).json({ mensaje: "Error al eliminar el vehiculo" });
     }
-    res.json({ mensaje: "Vehiculo eliminado correctamente" });
+    res.json({ mensaje: "Recibo eliminado correctamente" });
   });
 });
 
 // Editar vehiculos
-app.patch("/vehiculos/:id", (req, res) => {
+app.patch("/recibo/:id", (req, res) => {
   const { id } = req.params;
-  const { TIPO_Vehiculo, medidas, capacidad_carga } = req.body;
+  const { fecha, monto, embarque_id } = req.body;
 
   const campos = [];
   const valores = [];
 
-  if (TIPO_Vehiculo) {
-    campos.push("tipo_carro = ?");
-    valores.push(TIPO_Vehiculo);
+  if (fecha) {
+    campos.push("fecha = ?");
+    valores.push(fecha);
   }
-  if (medidas) {
-    campos.push("medidas = ?");
-    valores.push(medidas);
+  if (monto) {
+    campos.push("monto = ?");
+    valores.push(monto);
   }
-  if (capacidad_carga) {
-    campos.push("capacidad_carga = ?");
-    valores.push(capacidad_carga);
+  if (embarque_id) {
+    campos.push("embarque_id = ?");
+    valores.push(embarque_id);
   }
 
   if (campos.length === 0) {
     return res.status(400).json({ mensaje: "No hay campos para actualizar" });
   }
 
-  const sql = `UPDATE CATALOGO_VEHICULOS SET ${campos.join(", ")} WHERE id = ?`;
+  const sql = `UPDATE recibo SET ${campos.join(", ")} WHERE id = ?`;
   valores.push(id);
 
   db.query(sql, valores, (err, result) => {

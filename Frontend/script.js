@@ -71,9 +71,14 @@ Sesion_Persona = respuesta.id;
       // Cargar usuarios solo si es admin
       if (respuesta.rol === "admin") {
       cargarUsuarios();
+
       cargarvehiculos();
+
       cargarVehiculosSelect();
       cargarembarques();
+
+      cargarrecibos();
+      cargarEmbarqueSelect();
   }
     } else {
       alert(respuesta.mensaje);
@@ -170,17 +175,16 @@ function cargarUsuarios() {
           <td>${usuario.correo}</td>
           <td>${usuario.rol}</td>
           <td>
-            <button class="btn btn-warning btn-sm btn-editar" data-id="${usuario.id}">
+            <button class="btn btn-warning btn-sm btn-editar-usuario" data-id="${usuario.id}">
               <i class="bi bi-pencil"></i>
             </button>
-            <button class="btn btn-danger btn-sm btn-eliminar" data-id="${usuario.id}">
+            <button class="btn btn-danger btn-sm btn-eliminar-usuario" data-id="${usuario.id}">
               <i class="bi bi-trash"></i>
             </button>
           </td>
         `;
         tbody.appendChild(tr);
       });
-
       agregarEventosBotones();
     })
     .catch(err => console.error("Error al cargar usuarios:", err));
@@ -188,7 +192,7 @@ function cargarUsuarios() {
 
 function agregarEventosBotones() {
   // Editar usuario
-  document.querySelectorAll(".btn-editar").forEach(btn => {
+  document.querySelectorAll(".btn-editar-usuario").forEach(btn => {
     btn.addEventListener("click", e => {
       const id = e.target.closest("button").dataset.id;
       const fila = e.target.closest("tr");
@@ -217,9 +221,10 @@ function agregarEventosBotones() {
   });
 
     // Eliminar usuario
-  document.querySelectorAll(".btn-eliminar").forEach(btn => {
+  document.querySelectorAll(".btn-eliminar-usuario").forEach(btn => {
     btn.addEventListener("click", e => {
       const id = e.target.closest("button").dataset.id;
+
       if (confirm("¿Seguro que deseas eliminar este usuario?")) {
         fetch(`${URL_USUARIOS}/${id}`, { method: "DELETE" })
           .then(res => res.json())
@@ -244,7 +249,7 @@ function mostrarModuloUsuarios() {
 //----------------------------------------------------------------------------------------------------------------------------------
 
 // Agrega nueva fila a la tabla de catalogo_vehiculo
-function agregarFilaVehiculo(id, tipo, medidas, capacidad) {
+function agregarFilaVehiculo(id, tipo_carro, medidas, capacidad) {
   const tabla = document
     .getElementById("tablaVehiculos")
     .querySelector("tbody");
@@ -253,7 +258,7 @@ function agregarFilaVehiculo(id, tipo, medidas, capacidad) {
 
   fila.innerHTML = `
     <td>${id}</td>
-    <td>${tipo}</td>
+    <td>${tipo_carro}</td>
     <td>${medidas}</td>
     <td>${capacidad}</td>
     <td>
@@ -295,10 +300,10 @@ function cargarvehiculos() {
           <td>${vehiculo.medidas}</td>
           <td>${vehiculo.capacidad_carga}</td>
           <td>
-            <button class="btn btn-warning btn-sm btn-editar" data-id="${vehiculo.id}">
+            <button class="btn btn-warning btn-sm btn-editar-vehiculos" data-id="${vehiculo.id}">
               <i class="bi bi-pencil"></i>
             </button>
-            <button class="btn btn-danger btn-sm btn-eliminar" data-id="${vehiculo.id}">
+            <button class="btn btn-danger btn-sm btn-eliminar-vehiculos" data-id="${vehiculo.id}">
               <i class="bi bi-trash"></i>
             </button>
           </td>
@@ -313,7 +318,7 @@ function cargarvehiculos() {
 
 function agregarEventosBotones_vehiculo() {
   // Editar vehiculo
-  document.querySelectorAll(".btn-editar").forEach(btn => {
+  document.querySelectorAll(".btn-editar-vehiculos").forEach(btn => {
     btn.addEventListener("click", e => {
       const id = e.target.closest("button").dataset.id;
       const fila = e.target.closest("tr");
@@ -342,9 +347,10 @@ function agregarEventosBotones_vehiculo() {
   });
 
    // Eliminar vehiculo
-  document.querySelectorAll(".btn-eliminar").forEach(btn => {
+  document.querySelectorAll(".btn-eliminar-vehiculos").forEach(btn => {
     btn.addEventListener("click", e => {
       const id = e.target.closest("button").dataset.id;
+
       if (confirm("¿Seguro que deseas eliminar este vehiculo?")) {
         fetch(`${URL_VEHICULOS}/${id}`, { method: "DELETE" })
           .then(res => res.json())
@@ -373,7 +379,7 @@ function catalago_V_ingresar(){
   })
   .then (res => res.json())
   .then (respuesta => {
-     if (respuesta.mensaje === "Vehiculo registrado correctamente") {
+     if (respuesta.mensaje === "Datos guardados correctamente.") {
       // Si el backend devuelve el ID, úsalo. Si no, puedes generarlo temporalmente.
         const id = respuesta.id || generarIdTemporal();
         cargarvehiculos();
@@ -420,7 +426,7 @@ const URL_CATALOGO_EMBARQUES = "http://localhost:3000/embarque_ingresar";
 const URL_EMBARQUES = "http://localhost:3000/embarque";
 const URL_EMBARQUES_vehiculo = "http://localhost:3000/embarques_llaves_vehiculo";
 
-// Carga usuarios registrados en la tabla
+// Carga embarques registrados en la tabla
 function cargarembarques() {
   fetch(URL_EMBARQUES)
     .then(res => res.json())
@@ -440,10 +446,10 @@ function cargarembarques() {
           <td><span class="badge bg-warning"> ${embarque.estado}</span></td>
           <td>${embarque.administrador_id}</td>
           <td>
-            <button class="btn btn-warning btn-sm btn-editar" data-id="${embarque.id}">
+            <button class="btn btn-warning btn-sm btn-editar-embarque" data-id="${embarque.id}">
               <i class="bi bi-pencil"></i>
             </button>
-            <button class="btn btn-danger btn-sm btn-eliminar" data-id="${embarque.id}">
+            <button class="btn btn-danger btn-sm btn-eliminar-embarque" data-id="${embarque.id}">
               <i class="bi bi-trash"></i>
             </button>
           </td>
@@ -458,7 +464,7 @@ function cargarembarques() {
 
 function agregarEventosBotones_embarque() {
   // Editar embarque
-  document.querySelectorAll(".btn-editar").forEach(btn => {
+  document.querySelectorAll(".btn-editar-embarque").forEach(btn => {
     btn.addEventListener("click", e => {
       const id = e.target.closest("button").dataset.id;
       const fila = e.target.closest("tr");
@@ -496,7 +502,7 @@ function agregarEventosBotones_embarque() {
   });
 
    // Eliminar embarque
-  document.querySelectorAll(".btn-eliminar").forEach(btn => {
+  document.querySelectorAll(".btn-eliminar-embarque").forEach(btn => {
     btn.addEventListener("click", e => {
       const id = e.target.closest("button").dataset.id;
       if (confirm("¿Seguro que deseas eliminar este embarque?")) {
@@ -564,6 +570,166 @@ function cargarVehiculosSelect() {
     })
     .catch(err => console.error("Error al cargar vehículos:", err));
 }
+
+//-------------------------------------------------------------------------------------------------------------------
+
+// Agrega nueva fila a la tabla de Recibos
+function agregarFilaRecibo(id, fecha, monto, embarque_id ) {
+  const tabla = document
+    .getElementById("TablaRecibos")
+    .querySelector("tbody");
+
+  const fila = document.createElement("tr");
+
+  fila.innerHTML = `
+    <td>${id}</td>
+    <td>${fecha}</td>
+    <td>${monto}</td>
+    <td>${embarque_id}</td>
+    <td>
+      <button class="btn btn-warning btn-sm editar"><i class="bi bi-pencil"></i></button>
+      <button class="btn btn-danger btn-sm eliminar"><i class="bi bi-trash"></i></button>
+    </td>
+  `;
+
+  tabla.appendChild(fila);
+}
+
+let contador_recibos=1;
+const URL_CATALOGO_RECIBO = "http://localhost:3000/recibo_ingresar";
+const URL_RECIBO = "http://localhost:3000/recibo";
+const URL_RECIBO_EMBARQUES = "http://localhost:3000/recibo_llaves_embarque";
+
+// Carga usuarios registrados en la tabla
+function cargarrecibos() {
+  fetch(URL_RECIBO)
+    .then(res => res.json())
+    .then(data => {
+      const tbody = document.querySelector("#TablaRecibos tbody");
+      tbody.innerHTML = ""; // limpiar tabla
+
+      data.forEach(RECIBO => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>R${String(RECIBO.id).padStart(3, "0")}</td>
+          <td>${RECIBO.fecha}</td>
+          <td>${RECIBO.monto}</td>
+          <td>${RECIBO.embarque_id}</td>
+          <td>
+            <button class="btn btn-warning btn-sm btn-editar-recibo" data-id="${RECIBO.id}">
+              <i class="bi bi-pencil"></i>
+            </button>
+            <button class="btn btn-danger btn-sm btn-eliminar-recibo" data-id="${RECIBO.id}">
+              <i class="bi bi-trash"></i>
+            </button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      agregarEventosBotones_recibo();
+    })
+    .catch(err => console.error("Error al cargar el recibo:", err));
+}
+
+function agregarEventosBotones_recibo() {
+  // Editar embarque
+  document.querySelectorAll(".btn-editar-recibo").forEach(btn => {
+    btn.addEventListener("click", e => {
+      const id = e.target.closest("button").dataset.id;
+      const fila = e.target.closest("tr");
+      const fecha = fila.children[1].innerText;
+      const monto = fila.children[2].innerText;
+      const embarque_id = fila.children[3].innerText;
+
+      const nueva_fecha = prompt("Nueva fecha:", fecha);
+      const nueva_monto = prompt("Nuevo monto:", monto);
+      const nueva_embarque_id = prompt("Nueva embarque:",embarque_id );
+     
+
+
+      if (nueva_fecha && nueva_monto && nueva_embarque_id ) {
+        fetch(`${URL_RECIBO}/${id}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ fecha: nueva_fecha, monto: nueva_monto, embarque_id: nueva_embarque_id})
+        })
+          .then(res => res.json())
+          .then(data => {
+            alert(data.mensaje);
+            cargarrecibos();
+          })
+          .catch(err => console.error("Error al actualizar:", err));
+      }
+    });
+  });
+
+   // Eliminar recibo
+  document.querySelectorAll(".btn-eliminar-recibo").forEach(btn => {
+    btn.addEventListener("click", e => {
+      const id = e.target.closest("button").dataset.id;
+      if (confirm("¿Seguro que deseas eliminar este recibo?")) {
+        fetch(`${URL_RECIBO}/${id}`, { method: "DELETE" })
+          .then(res => res.json())
+          .then(data => {
+            alert(data.mensaje);
+            cargarrecibos();
+          })
+          .catch(err => console.error("Error al eliminar:", err));
+      }
+    });
+  });
+}
+
+
+
+//ingresar un nuevo recibo
+function recibo_ingresar(){
+  const embarque_id = document.getElementById("EmbarqueSeleccion").value;
+  const monto = document.getElementById("MontoRecibos").value;
+  const fecha = document.getElementById("fechaRecibos").value;
+
+  const FechaSQL = new Date(fecha).toISOString().split("T")[0];
+
+  fetch(URL_CATALOGO_RECIBO,{
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({fecha:FechaSQL,monto, embarque_id})
+  })
+  .then (res => res.json())
+  .then (respuesta => {
+     if (respuesta.id) {
+      // Si el backend devuelve el ID, úsalo. Si no, puedes generarlo temporalmente.
+        const id = respuesta.id;
+        cargarrecibos();
+        agregarFilaRecibo(id,fecha, monto, embarque_id);
+        console.log("Respuesta del backend:", respuesta);
+        alert("recibo registrado correctamente");
+    } else {
+      alert(respuesta.mensaje);
+    }
+  })
+  .catch(err => console.error('Hubo un problema al ingresar el recibo', err));
+}
+
+//cargar los embarques en la tabla
+function cargarEmbarqueSelect() {
+  fetch(URL_RECIBO_EMBARQUES)
+    .then(res => res.json())
+    .then(data => {
+      const select = document.getElementById("EmbarqueSeleccion");
+      select.innerHTML = ""; // limpia opciones previas
+
+      data.forEach(v => {
+        const option = document.createElement("option");
+        option.value = v.id; // ID será la llave foránea
+        option.textContent = v.nombre_cliente;
+        select.appendChild(option);
+      });
+    })
+    .catch(err => console.error("Error al cargar recibos:", err));
+}
+
 
 
 // Ejecutar la función automáticamente al cargar la página
