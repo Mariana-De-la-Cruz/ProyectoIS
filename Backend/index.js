@@ -121,7 +121,7 @@ app.patch("/usuarios/:id", (req, res) => {
     return res.status(400).json({ mensaje: "No hay campos para actualizar" });
   }
 
-  const sql = `UPDATE ADMINISTRADOR_USUARIO SET ${campos.join(", ")} WHERE id = ?`;
+  const sql = `UPDATE ADMINISTRADOR_USUARIO SET ${campos.join(", ")} WHERE identificador = ?`;
   valores.push(id);
 
   db.query(sql, valores, (err, result) => {
@@ -155,8 +155,6 @@ app.post("/login", async (req, res) => {
 
 
       if (match) {
-        req.session.ultimaSesionId = user.identificador;
-
         res.json({ mensaje: "Inicio de sesión exitoso", 
           usuario: user.nombre,
           rol: user.rol,
@@ -300,6 +298,17 @@ app.get("/embarques_llaves_vehiculo", (req, res) => {
   });
 });
 
+app.get("/embarques_llaves_Producto", (req, res) => {
+  const sql = "SELECT identificador, nombre_producto FROM producto";
+  db.query(sql, (err, results) => {
+    if (err) {
+      console.error("Error al obtener los prodcutos:", err);
+      return res.status(500).json({ mensaje: "Error al cargar los prodcutos" });
+    }
+    res.json(results);
+  });
+});
+
 
 
 
@@ -307,16 +316,16 @@ app.get("/embarques_llaves_vehiculo", (req, res) => {
 
 //----------------------------------------------------------------------------------------
 
-app.post("/producto", async (req, res) => {
+app.post("/producto_ingresar", async (req, res) => {
   try {
-    const { nombre_producto, cantidad, peso, administradorid } = req.body;
+    const { nombre_producto, cantidad, peso, Sesion_Persona } = req.body;
 
-    if (!nombre_producto || !cantidad || !peso || !administradorid ) {
+    if (!nombre_producto || !cantidad || !peso || !Sesion_Persona ) {
       return res.status(400).json({ mensaje: "Faltan datos" });
     }
 
-    const sql = "INSERT INTO producto (nombre_prodcuto, cantidad, peso, adminsitrador_id)";
-    db.query(sql, [nombre_producto,cantidad,peso,administradorid], async (err, results) => {
+    const sql = "INSERT INTO producto (nombre_producto, cantidad, peso, administrador_id) VALUES (?, ?, ?, ?)";
+    db.query(sql, [nombre_producto,cantidad,peso,Sesion_Persona], async (err, results) => {
       if (err) {
             console.error('Error al insertar datos:', err);
             return res.status(500).json({ mensaje: 'Error al guardar los datos en la base de datos.' });
@@ -329,6 +338,74 @@ app.post("/producto", async (req, res) => {
     console.error(error);
     res.status(500).json({ mensaje: "Error interno del servidor" });
   }
+});
+
+// Obtener todos los producto registrados
+app.get("/producto", (req, res) => {
+  const sql = "SELECT identificador,nombre_producto, cantidad,peso, administrador_id FROM producto";
+  db.query(sql, (err, results) => {
+    if (err) {
+      console.error(err);
+      return res.status(500).json({ mensaje: "Error al obtener los prodcuto" });
+    }
+    res.json(results);
+  });
+});
+
+
+// Eliminar productos
+app.delete("/producto/:id", (req, res) => {
+  const { id } = req.params;
+  const sql = "DELETE FROM producto WHERE identificador = ?";
+  db.query(sql, [id], (err, result) => {
+    if (err) {
+      console.error(err);
+      return res.status(500).json({ mensaje: "Error al eliminar el producto" });
+    }
+    res.json({ mensaje: "producto eliminado correctamente" });
+  });
+});
+
+// Editar vehiculos
+app.patch("/producto/:id", (req, res) => {
+  const { identificador } = req.params;
+  const { nombre_producto, cantidad,peso, administrador_id } = req.body;
+
+  const campos = [];
+  const valores = [];
+
+  if (nombre_producto) {
+    campos.push("nombre_producto = ?");
+    valores.push(nombre_producto);
+  }
+  if (cantidad) {
+    campos.push("cantidad = ?");
+    valores.push(cantidad);
+  }
+  
+  if (peso) {
+    campos.push("peso = ?");
+    valores.push(peso);
+  }
+  if (administrador_id) {
+    campos.push("administrador_id = ?");
+    valores.push(administrador_id);
+  }
+
+  if (campos.length === 0) {
+    return res.status(400).json({ mensaje: "No hay campos para actualizar" });
+  }
+
+  const sql = `UPDATE producto SET ${campos.join(", ")} WHERE identficador = ?`;
+  valores.push(id);
+
+  db.query(sql, valores, (err, result) => {
+    if (err) {
+      console.error(err);
+      return res.status(500).json({ mensaje: "Error al actualizar el producto" });
+    }
+    res.json({ mensaje: "producto actualizado correctamente" });
+  });
 });
 
 //--------------------------------------------------------------------------------------------------------------
@@ -396,7 +473,7 @@ app.delete("/recibo/:id", (req, res) => {
   });
 });
 
-// Editar vehiculos
+// Editar recibos
 app.patch("/recibo/:id", (req, res) => {
   const { id } = req.params;
   const { fecha, monto, embarque_id } = req.body;
@@ -427,9 +504,9 @@ app.patch("/recibo/:id", (req, res) => {
   db.query(sql, valores, (err, result) => {
     if (err) {
       console.error(err);
-      return res.status(500).json({ mensaje: "Error al actualizar el vehiculo" });
+      return res.status(500).json({ mensaje: "Error al actualizar el recibo" });
     }
-    res.json({ mensaje: "vehiculo actualizado correctamente" });
+    res.json({ mensaje: "recibo actualizado correctamente" });
   });
 });
 

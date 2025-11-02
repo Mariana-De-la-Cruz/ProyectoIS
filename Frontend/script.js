@@ -4,14 +4,14 @@ function showDashboard() {
 
     // Oculta todas las secciones del contenido al inicio
     const sections = document.querySelectorAll(
-    "#inicio, #embarques, #recibos, #cuenta, #catalogo, #usuarios"
+    "#inicio, #embarques, #recibos, #cuenta, #catalogo, #usuarios, #producto"
   );
   sections.forEach((sec) => sec.classList.add("d-none"));
 }
 
 function showSection(sectionId) {
   const sections = document.querySelectorAll(
-    "#inicio, #embarques, #recibos, #cuenta, #catalogo, #usuarios"
+    "#inicio, #embarques, #recibos, #cuenta, #catalogo, #usuarios,#producto"
   );
 
   sections.forEach((sec) => sec.classList.add("d-none"));
@@ -43,6 +43,7 @@ const URL = "http://localhost:3000/login";
 //Guardar quien hizo el inicio de sesion ya sea usuario o admin
 
 var Sesion_Persona = "";
+var rol_Persona ="";
 function login(){
   const correo = document.getElementById("correoLog").value;
   const contrasena = document.getElementById("contrasenaLog").value;
@@ -56,6 +57,7 @@ function login(){
   .then (respuesta => {
      if (respuesta.mensaje === "Inicio de sesión exitoso") {
 Sesion_Persona = respuesta.id;
+rol_Persona = respuesta.rol;
        // Guarda el rol temporalmente en el navegador
       localStorage.setItem("rol", respuesta.rol);
 
@@ -67,18 +69,24 @@ Sesion_Persona = respuesta.id;
 
       // Mostrar seccion inicial
       showSection("inicio");
-
+cargarUsuarioCuenta();
       // Cargar usuarios solo si es admin
       if (respuesta.rol === "admin") {
       cargarUsuarios();
 
       cargarvehiculos();
 
+      cargarProductosSelect();
       cargarVehiculosSelect();
       cargarembarques();
 
       cargarrecibos();
       cargarEmbarqueSelect();
+
+      cargarProductos();
+
+
+      
   }
     } else {
       alert(respuesta.mensaje);
@@ -158,6 +166,44 @@ function generarIdTemporal() {
 
 // Carga usuarios autometicamente al abrir modulo
 const URL_USUARIOS = "http://localhost:3000/usuarios";
+//cargar usuario en la pagina de mi cuenta
+function cargarUsuarioCuenta(){
+  fetch(URL_USUARIOS)
+    .then(res => res.json())
+    .then(usuario => {
+      for (let index = 0; index < usuario.length; index++) {
+        if (usuario[index].id == Sesion_Persona) {
+          document.getElementById("nombreUsuario").textContent = usuario[index].nombre;
+      document.getElementById("correoUsuario").textContent = usuario[index].correo;
+      break;
+        } 
+      }
+    })
+    .catch(err => console.error("Error al cargar tus datos:", err));
+}
+
+function editarUsuario_cuenta(){
+  const id = Sesion_Persona;
+  const nombre =document.getElementById("nombreUsuario").textContent;
+  const correo = document.getElementById("correoUsuario").textContent;
+
+  const nuevoNombre = prompt("Nuevo nombre:", nombre);
+  const nuevoCorreo = prompt("Nuevo correo:", correo);
+
+      if (nuevoNombre && nuevoCorreo) {
+        fetch(`${URL_USUARIOS}/${id}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ nombre: nuevoNombre, correo: nuevoCorreo , rol: rol_Persona})
+        })
+          .then(res => res.json())
+          .then(data => {
+            alert(data.mensaje);
+            cargarUsuarioCuenta();
+          })
+          .catch(err => console.error("Error al actualizar:", err));
+      }
+}
 
 // Carga usuarios registrados en la tabla
 function cargarUsuarios() {
@@ -185,6 +231,8 @@ function cargarUsuarios() {
         `;
         tbody.appendChild(tr);
       });
+      document.getElementById("contadorUsuarios").textContent = data.length;
+
       agregarEventosBotones();
     })
     .catch(err => console.error("Error al cargar usuarios:", err));
@@ -395,6 +443,162 @@ function catalago_V_ingresar(){
 
 //----------------------------------------------------------------------------------------------------------------------------------
 
+
+
+// Agrega nueva fila a la tabla de Producto
+function agregarFilaProducto(identificador, nombre_producto, cantidad, peso,Sesion_Persona) {
+  const tabla = document
+    .getElementById("tablaProductos")
+    .querySelector("tbody");
+
+  const fila = document.createElement("tr");
+
+  fila.innerHTML = `
+    <td>${identificador}</td>
+    <td>${nombre_producto}</td>
+    <td>${cantidad}</td>
+    <td>${peso}</td>
+    <td>${Sesion_Persona}</td>
+    <td>
+      <button class="btn btn-warning btn-sm editar"><i class="bi bi-pencil"></i></button>
+      <button class="btn btn-danger btn-sm eliminar"><i class="bi bi-trash"></i></button>
+    </td>
+  `;
+
+  // Botón de editar
+  /*fila.querySelector(".editar").addEventListener("click", () => {
+    editarUsuario(id, nombre, correo, rol);
+  });
+
+  // Botón de eliminar
+  fila.querySelector(".eliminar").addEventListener("click", () => {
+    eliminarUsuario(id);
+  });*/
+
+  tabla.appendChild(fila);
+}
+
+let contador_catalogo_producto=1;
+const URL_CATALOGO_PRODUCTO = "http://localhost:3000/producto_ingresar";
+const URL_PRODUCTO = "http://localhost:3000/producto";
+
+// Carga usuarios registrados en la tabla
+function cargarProductos() {
+  fetch(URL_PRODUCTO)
+    .then(res => res.json())
+    .then(data => {
+      const tbody = document.querySelector("#tablaProductos tbody");
+      tbody.innerHTML = ""; // limpiar tabla
+
+      data.forEach(producto => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>U${String(producto.identificador).padStart(3, "0")}</td>
+          <td>${producto.nombre_producto}</td>
+          <td>${producto.cantidad}</td>
+          <td>${producto.peso}</td>
+          <td>${producto.administrador_id}</td>
+          <td>
+            <button class="btn btn-warning btn-sm btn-editar-producto" data-id="${producto.identificador}">
+              <i class="bi bi-pencil"></i>
+            </button>
+            <button class="btn btn-danger btn-sm btn-eliminar-producto" data-id="${producto.identificador}">
+              <i class="bi bi-trash"></i>
+            </button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      agregarEventosBotones_producto();
+    })
+    .catch(err => console.error("Error al cargar producto:", err));
+}
+
+function agregarEventosBotones_producto() {
+  // Editar vehiculo
+  document.querySelectorAll(".btn-editar-producto").forEach(btn => {
+    btn.addEventListener("click", e => {
+      const identificador = e.target.closest("button").dataset.id;
+      const fila = e.target.closest("tr");
+      const nombre_producto = fila.children[1].innerText;
+      const cantidad = fila.children[2].innerText;
+      const peso = fila.children[3].innerText;
+      const administrador_id = fila.children[4].innerText;
+
+
+      const nuevo_nombre_producto = prompt("Nuevo nombre_producto:", nombre_producto);
+      const nuevas_cantidad = prompt("Nuevas cantidad:", cantidad);
+      const nueva_peso = prompt("Nueva peso:", peso);
+      const nueva_administrador_id = prompt("Nueva administrador_id:", administrador_id);
+
+      if (nuevo_nombre_producto && nuevas_cantidad && nueva_peso && nueva_administrador_id ) {
+        fetch(`${URL_PRODUCTO}/${identificador}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ nombre_producto: nuevo_nombre_producto, cantidad: nuevas_cantidad, Peso: nueva_peso,administrador_id : nueva_administrador_id })
+        })
+          .then(res => res.json())
+          .then(data => {
+            alert(data.mensaje);
+            cargarProductos();
+          })
+          .catch(err => console.error("Error al actualizar:", err));
+      }
+    });
+  });
+
+   // Eliminar vehiculo
+  document.querySelectorAll(".btn-eliminar-producto").forEach(btn => {
+    btn.addEventListener("click", e => {
+      const id = e.target.closest("button").dataset.id;
+
+      if (confirm("¿Seguro que deseas eliminar este producto?")) {
+        fetch(`${URL_PRODUCTO}/${id}`, { method: "DELETE" })
+          .then(res => res.json())
+          .then(data => {
+            alert(data.mensaje);
+            cargarProductos();
+          })
+          .catch(err => console.error("Error al eliminar:", err));
+      }
+    });
+  });
+}
+
+
+
+
+function producto_ingresar(){
+  const nombre_producto = document.getElementById("NombreProducto").value;
+  const cantidad = document.getElementById("CantidadProducto").value;
+  const peso = document.getElementById("PesoProducto").value;
+
+  fetch(URL_CATALOGO_PRODUCTO,{
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({nombre_producto, cantidad,peso,Sesion_Persona})
+  })
+  .then (res => res.json())
+  .then (respuesta => {
+     if (respuesta.mensaje === "Datos guardados correctamente.") {
+      // Si el backend devuelve el ID, úsalo. Si no, puedes generarlo temporalmente.
+        const identificador = respuesta.identificador || generarIdTemporal();
+        cargarProductos();
+        agregarFilaProducto(identificador, nombre_producto, cantidad, peso,Sesion_Persona);
+        document.getElementById("catalogo").reset();
+        alert("vehiculo registrado correctamente");
+    } else {
+      alert(respuesta.mensaje);
+    }
+  })
+  .catch(err => console.error('Hubo un problema al ingresar el vehiculo', err));
+}
+
+
+
+
+//----------------------------------------------------------------------------------------------------------------------------------
 // Agrega nueva fila a la tabla de embarque
 function agregarFilaEmbarques(id, cliente, vehiculo, destino,fecha_salida,fecha_llegada,estado,Sesion_Persona) {
   const tabla = document
@@ -425,6 +629,7 @@ let contador_catalogo_embarques=1;
 const URL_CATALOGO_EMBARQUES = "http://localhost:3000/embarque_ingresar";
 const URL_EMBARQUES = "http://localhost:3000/embarque";
 const URL_EMBARQUES_vehiculo = "http://localhost:3000/embarques_llaves_vehiculo";
+const URL_EMBARQUES_PRODUCTOS = "http://localhost:3000/embarques_llaves_Producto";
 
 // Carga embarques registrados en la tabla
 function cargarembarques() {
@@ -456,6 +661,7 @@ function cargarembarques() {
         `;
         tbody.appendChild(tr);
       });
+      document.getElementById("contadorEmbarques").textContent = data.length;
 
       agregarEventosBotones_embarque();
     })
@@ -571,6 +777,23 @@ function cargarVehiculosSelect() {
     .catch(err => console.error("Error al cargar vehículos:", err));
 }
 
+function cargarProductosSelect() {
+  fetch(URL_EMBARQUES_PRODUCTOS)
+    .then(res => res.json())
+    .then(data => {
+      const select = document.getElementById("ProductoSeleccion");
+      select.innerHTML = ""; // limpia opciones previas
+
+      data.forEach(v => {
+        const option = document.createElement("option");
+        option.value = v.id; // ID será la llave foránea
+        option.textContent = v.nombre_producto;
+        select.appendChild(option);
+      });
+    })
+    .catch(err => console.error("Error al cargar productos:", err));
+}
+
 //-------------------------------------------------------------------------------------------------------------------
 
 // Agrega nueva fila a la tabla de Recibos
@@ -626,6 +849,7 @@ function cargarrecibos() {
         `;
         tbody.appendChild(tr);
       });
+      document.getElementById("contadorRecibos").textContent = data.length;
 
       agregarEventosBotones_recibo();
     })

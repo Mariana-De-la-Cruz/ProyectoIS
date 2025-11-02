@@ -40,6 +40,7 @@
         <hr>
         <!-- Menú exclusivo de admin -->
         <a href="#" onclick="showSection('catalogo')"><i class="bi bi-card-list"></i> Catálogo de Vehículos</a>
+        <a href="#" onclick="showSection('producto')"><i class="bi bi-card-list"></i> Catálogo de productos</a>
         <a href="#" onclick="showSection('usuarios')"><i class="bi bi-people"></i> Gestión de Usuarios</a>
         <hr>
         <a href="#" onclick="logout()"><i class="bi bi-box-arrow-left"></i> Cerrar sesión</a>
@@ -58,21 +59,21 @@
               <div class="card text-center p-4">
                 <i class="bi bi-truck fs-1 text-primary"></i>
                 <h5>Total Embarques</h5>
-                <h2>125</h2>
+                <h2><span id="contadorEmbarques">0</span></h2>
               </div>
             </div>
             <div class="col-md-4">
               <div class="card text-center p-4">
                 <i class="bi bi-receipt fs-1 text-success"></i>
                 <h5>Recibos Generados</h5>
-                <h2>312</h2>
+                <h2><span id="contadorRecibos">0</span></h2>
               </div>
             </div>
             <div class="col-md-4">
               <div class="card text-center p-4">
                 <i class="bi bi-people fs-1 text-warning"></i>
-                <h5>Clientes Activos</h5>
-                <h2>58</h2>
+                <h5>Usuarios Activos</h5>
+                <h2><span id="contadorUsuarios">0</span></h2>
               </div>
             </div>
           </div>
@@ -109,6 +110,11 @@
               <input id="estado" type="text" class="form-control" />
             </div>
             
+            <div class="col-md-6">
+              <label class="form-label">producto</label>
+              <select id="ProductoSeleccion" class="form-select">
+              </select>
+            </div>
             
             <div class="col-12">
               <button class="btn btn-primary w-100 btn-lg"><i class="bi bi-plus-circle"></i> Registrar Embarque</button>
@@ -127,6 +133,7 @@
                 <th>Fecha de entrada</th>
                 <th>Estado</th>
                 <th>Establecido por:</th>
+                <th>Producto:</th>
               </tr>
             </thead>
             <tbody>
@@ -178,9 +185,9 @@
         <div id="cuenta" class="d-none">
           <h2 class="section-title">👤 Mi Cuenta</h2>
           <div class="card p-4">
-            <p><strong>Nombre:</strong> Administrador</p>
-            <p><strong>Correo:</strong> admin@empresa.com</p>
-            <button class="btn btn-primary"><i class="bi bi-pencil"></i> Editar información</button>
+            <p><strong>Nombre:</strong> <span id="nombreUsuario">-</span></p>
+            <p><strong>Correo:</strong> <span id="correoUsuario">-</span></p>
+            <button onclick="editarUsuario_cuenta()" id="boton_cuentas" class="btn btn-primary"><i class="bi bi-pencil"></i> Editar información</button>
           </div>
         </div>
 
@@ -217,6 +224,51 @@
                 <th>Tipo</th>
                 <th>Medidas</th>
                 <th>Capacidad</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+            </tbody>
+          </table>
+        </div>
+
+
+
+
+        <!-- Catálogo de producto -->
+        <div id="producto" class="d-none">
+          <h2 class="section-title"> Productos</h2>
+
+          <form id="FromProducto" class="row g-3 mb-4" onsubmit="event.preventDefault(); producto_ingresar();">
+            <div class="col-md-6">
+              <label class="form-label">Nombre del producto</label>
+              <input id="NombreProducto" type="text" class="form-control" />
+            </div>
+
+            <div class="col-md-3">
+              <label class="form-label">Cantidad</label>
+              <input id="CantidadProducto" type="text" class="form-control" />
+            </div>
+
+            <div class="col-md-3">
+              <label class="form-label">Peso</label>
+              <input id="PesoProducto" type="text" class="form-control" />
+            </div>
+            
+            <div class="col-12">
+              <button type="submit" class="btn btn-primary w-100 btn-lg"><i class="bi bi-plus-circle"></i> Agregar producto</button>
+            </div>
+          </form>
+
+          <h4 class="mb-3">📋 Lista de productos</h4>
+          <table class="table table-hover shadow-sm" id="tablaProductos">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Nombre del producto</th>
+                <th>Cantidad</th>
+                <th>Peso</th>
+                <th>Hecho por:</th>
                 <th>Acciones</th>
               </tr>
             </thead>
