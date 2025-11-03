@@ -15,6 +15,14 @@ app.use(cors(
 }
 ));
 
+// Configuración de sesión
+app.use(session({
+  secret: "id de sesion",
+  resave: false,
+  saveUninitialized: true,
+  cookie: { secure: false } // poner true si usas HTTPS
+}));
+
 // Conexión a la base de datos
 const db = mysql.createConnection({
   host: process.env.HOST,
@@ -29,21 +37,42 @@ db.connect(err => {
   console.log("Conectado a MySQL");
 });
 
-// Configuración de sesión
-app.use(session({
-  secret: "id de sesion",
-  resave: false,
-  saveUninitialized: true,
-  cookie: { secure: false } // poner true si usas HTTPS
-}));
+//Iniciar sesión (LOGIN)
+app.post("/login", async (req, res) => {
+  try {
+    const { correo, contrasena } = req.body;
 
-/*console.log({
-  HOST: process.env.HOST,
-  USER: process.env.USER,
-  PASSWORD: process.env.PASSWORD,
-  DATABASE: process.env.DATABASE,
-  DB_PORT: process.env.DB_PORT
-});*/
+    if (!correo || !contrasena) {
+      return res.status(400).json({ mensaje: "Faltan datos" });
+    }
+
+    const sql = "SELECT * FROM ADMINISTRADOR_USUARIO WHERE correo_electronico = ?";
+    db.query(sql, [correo], async (err, results) => {
+      if (err) return res.status(500).json({ mensaje: "Error en la base de datos" });
+
+      if (results.length === 0) {
+        return res.status(401).json({ mensaje: "Correo no registrado" });
+      }
+
+      const user = results[0];
+      const match = await bcrypt.compare(contrasena, user.contrasena);
+
+
+      if (match) {
+        res.json({ mensaje: "Inicio de sesión exitoso", 
+          usuario: user.nombre,
+          rol: user.rol,
+          id: user.identificador
+        });
+      } else {
+        res.status(401).json({ mensaje: "Contraseña incorrecta" });
+      }
+    });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ mensaje: "Error interno del servidor" });
+  }
+});
 
 //Registrar un nuevo usuario
 app.post("/registro", async (req, res) => {
@@ -131,43 +160,6 @@ app.patch("/usuarios/:id", (req, res) => {
     }
     res.json({ mensaje: "Usuario actualizado correctamente" });
   });
-});
-
-//Iniciar sesión (LOGIN)
-app.post("/login", async (req, res) => {
-  try {
-    const { correo, contrasena } = req.body;
-
-    if (!correo || !contrasena) {
-      return res.status(400).json({ mensaje: "Faltan datos" });
-    }
-
-    const sql = "SELECT * FROM ADMINISTRADOR_USUARIO WHERE correo_electronico = ?";
-    db.query(sql, [correo], async (err, results) => {
-      if (err) return res.status(500).json({ mensaje: "Error en la base de datos" });
-
-      if (results.length === 0) {
-        return res.status(401).json({ mensaje: "Correo no registrado" });
-      }
-
-      const user = results[0];
-      const match = await bcrypt.compare(contrasena, user.contrasena);
-
-
-      if (match) {
-        res.json({ mensaje: "Inicio de sesión exitoso", 
-          usuario: user.nombre,
-          rol: user.rol,
-          id: user.identificador
-        });
-      } else {
-        res.status(401).json({ mensaje: "Contraseña incorrecta" });
-      }
-    });
-  } catch (error) {
-    console.error(error);
-    res.status(500).json({ mensaje: "Error interno del servidor" });
-  }
 });
 
 //--------------------------------------------------------------------------------------------------------------
@@ -309,11 +301,6 @@ app.get("/embarques_llaves_Producto", (req, res) => {
   });
 });
 
-
-
-
-
-
 //----------------------------------------------------------------------------------------
 
 app.post("/producto_ingresar", async (req, res) => {
@@ -351,7 +338,6 @@ app.get("/producto", (req, res) => {
     res.json(results);
   });
 });
-
 
 // Eliminar productos
 app.delete("/producto/:id", (req, res) => {

@@ -954,7 +954,7 @@ function cargarEmbarqueSelect() {
     .catch(err => console.error("Error al cargar recibos:", err));
 }
 
-
-
 // Ejecutar la función automáticamente al cargar la página
-document.addEventListener("DOMContentLoaded", registroU);
+document.addEventListener("DOMContentLoaded", () => {
+  console.log("Página lista");
+});
