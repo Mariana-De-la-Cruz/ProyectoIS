@@ -352,9 +352,9 @@ app.delete("/producto/:id", (req, res) => {
   });
 });
 
-// Editar vehiculos
+// Editar productos
 app.patch("/producto/:id", (req, res) => {
-  const { identificador } = req.params;
+  const { id } = req.params;
   const { nombre_producto, cantidad,peso, administrador_id } = req.body;
 
   const campos = [];
@@ -382,7 +382,7 @@ app.patch("/producto/:id", (req, res) => {
     return res.status(400).json({ mensaje: "No hay campos para actualizar" });
   }
 
-  const sql = `UPDATE producto SET ${campos.join(", ")} WHERE identficador = ?`;
+  const sql = `UPDATE producto SET ${campos.join(", ")} WHERE identificador = ?`;
   valores.push(id);
 
   db.query(sql, valores, (err, result) => {

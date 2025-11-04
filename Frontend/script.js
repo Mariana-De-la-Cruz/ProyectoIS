@@ -33,9 +33,14 @@ function mostrarModulosPorRol(rol) {
 }
 
 function logout() {
-  localStorage.removeItem("rol");
-  document.getElementById("dashboard").classList.add("d-none");
-  document.getElementById("loginScreen").classList.remove("d-none");
+    const confirmar = confirm("¿Seguro que deseas cerrar sesión?");
+  
+  if (confirmar) {
+    localStorage.removeItem("rol");
+    document.getElementById("dashboard").classList.add("d-none");
+    document.getElementById("loginScreen").classList.remove("d-none");
+    alert("Sesión cerrada correctamente.");
+  }
 }
 
 // Inicio de sesión
@@ -388,6 +393,7 @@ function agregarEventosBotones_vehiculo() {
           .then(data => {
             alert(data.mensaje);
             cargarvehiculos();
+            cargarVehiculosSelect();
           })
           .catch(err => console.error("Error al actualizar:", err));
       }
@@ -405,6 +411,7 @@ function agregarEventosBotones_vehiculo() {
           .then(data => {
             alert(data.mensaje);
             cargarvehiculos();
+            cargarVehiculosSelect();
           })
           .catch(err => console.error("Error al eliminar:", err));
       }
@@ -432,6 +439,7 @@ function catalago_V_ingresar(){
         const id = respuesta.id || generarIdTemporal();
         cargarvehiculos();
         agregarFilaVehiculo(id, TIPO_Vehiculo, medidas, capacidad);
+        cargarVehiculosSelect();
         document.getElementById("catalogo").reset();
         alert("vehiculo registrado correctamente");
     } else {
@@ -516,7 +524,7 @@ function cargarProductos() {
 }
 
 function agregarEventosBotones_producto() {
-  // Editar vehiculo
+  // Editar producto 
   document.querySelectorAll(".btn-editar-producto").forEach(btn => {
     btn.addEventListener("click", e => {
       const identificador = e.target.closest("button").dataset.id;
@@ -536,19 +544,20 @@ function agregarEventosBotones_producto() {
         fetch(`${URL_PRODUCTO}/${identificador}`, {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ nombre_producto: nuevo_nombre_producto, cantidad: nuevas_cantidad, Peso: nueva_peso,administrador_id : nueva_administrador_id })
+          body: JSON.stringify({ nombre_producto: nuevo_nombre_producto, cantidad: nuevas_cantidad, peso: nueva_peso,administrador_id : nueva_administrador_id })
         })
           .then(res => res.json())
           .then(data => {
             alert(data.mensaje);
             cargarProductos();
+            cargarProductosSelect();
           })
           .catch(err => console.error("Error al actualizar:", err));
       }
     });
   });
 
-   // Eliminar vehiculo
+   // Eliminar producto
   document.querySelectorAll(".btn-eliminar-producto").forEach(btn => {
     btn.addEventListener("click", e => {
       const id = e.target.closest("button").dataset.id;
@@ -559,6 +568,7 @@ function agregarEventosBotones_producto() {
           .then(data => {
             alert(data.mensaje);
             cargarProductos();
+            cargarProductosSelect();
           })
           .catch(err => console.error("Error al eliminar:", err));
       }
@@ -586,6 +596,7 @@ function producto_ingresar(){
         const identificador = respuesta.identificador || generarIdTemporal();
         cargarProductos();
         agregarFilaProducto(identificador, nombre_producto, cantidad, peso,Sesion_Persona);
+        cargarProductosSelect();
         document.getElementById("catalogo").reset();
         alert("vehiculo registrado correctamente");
     } else {
@@ -717,6 +728,7 @@ function agregarEventosBotones_embarque() {
           .then(data => {
             alert(data.mensaje);
             cargarembarques();
+            cargarEmbarqueSelect();
           })
           .catch(err => console.error("Error al eliminar:", err));
       }
