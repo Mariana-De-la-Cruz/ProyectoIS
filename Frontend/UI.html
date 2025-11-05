@@ -132,8 +132,9 @@
                 <th>Fecha de salida</th>
                 <th>Fecha de entrada</th>
                 <th>Estado</th>
-                <th>Establecido por:</th>
-                <th>Producto:</th>
+                <th>Establecido por</th>
+                <th>Producto</th>
+                <th>Acciones</th>
               </tr>
             </thead>
             <tbody>
@@ -149,7 +150,8 @@
           <form id="RecibosForm" class="row g-3 mb-4" onsubmit="event.preventDefault(); recibo_ingresar();">
             <div class="col-md-6">
               <label class="form-label">Embarque</label>
-              <select id="EmbarqueSeleccion" class="form-select">
+              <select id="EmbarqueSeleccion" class="form-select" required>
+                <option value="">Seleccione un embarque</option>
               </select> 
             </div>
             <div class="col-md-3">

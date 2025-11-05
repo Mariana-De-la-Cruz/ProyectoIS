@@ -651,6 +651,14 @@ function cargarembarques() {
       tbody.innerHTML = ""; // limpiar tabla
 
       data.forEach(embarque => {
+        //formato para fecha
+         const fechaSalida = new Date(embarque.fecha_salida).toLocaleString("es-MX", {
+          timeZone: "America/Mexico_City"
+        });
+        const fechaLlegada = new Date(embarque.fecha_llegada).toLocaleString("es-MX", {
+          timeZone: "America/Mexico_City"
+        });
+
         const tr = document.createElement("tr");
         tr.innerHTML = `
           <td>U${String(embarque.id).padStart(3, "0")}</td>
@@ -661,6 +669,7 @@ function cargarembarques() {
           <td>${embarque.fecha_llegada}</td>
           <td><span class="badge bg-warning"> ${embarque.estado}</span></td>
           <td>${embarque.administrador_id}</td>
+          <td>${embarque.producto_id}</td>
           <td>
             <button class="btn btn-warning btn-sm btn-editar-embarque" data-id="${embarque.id}">
               <i class="bi bi-pencil"></i>
@@ -691,7 +700,8 @@ function agregarEventosBotones_embarque() {
       const fecha_salida = fila.children[4].innerText;
       const fecha_llegada = fila.children[5].innerText;
       const estado = fila.children[6].innerText;
-      const administrador_id = fila.children[6].innerText;
+      const administrador_id = fila.children[7].innerText;
+      const producto_id = fila.children[8].innerText;
 
       const nuevo_cliente = prompt("Nuevo cliente:", cliente);
       const nueva_vehiculo = prompt("Nuevas vehiculo:", vehiculo);
@@ -700,13 +710,16 @@ function agregarEventosBotones_embarque() {
       const nueva_fecha_llegada = prompt("Nueva fecha_llegada:",fecha_llegada );
       const nueva_estado = prompt("Nueva estado:",estado );
       const nueva_administracion_id = prompt("Nueva edicion:",administrador_id );
+      const nuevo_producto_id = prompt("Nuevo producto:",producto_id);
 
+      const fechaSalidaSQL = nueva_fecha_salida.split("T")[0];
+      const fechaLlegadaSQL = nueva_fecha_llegada.split("T")[0];
 
-      if (nuevo_cliente && nueva_vehiculo && nueva_destino && nueva_fecha_salida && nueva_fecha_llegada && nueva_estado && adminsitrador_id  ) {
+      if (nuevo_cliente && nueva_vehiculo && nueva_destino && nueva_fecha_salida && nueva_fecha_llegada && nueva_estado && nueva_administracion_id  && nuevo_producto_id) {
         fetch(`${URL_EMBARQUES}/${id}`, {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ cliente: nuevo_cliente, vehiculo: nueva_vehiculo, destino: nueva_destino, fecha_salida: nueva_fecha_salida, fecha_llegada:nueva_fecha_llegada, estado:nueva_estado,administrador_id: nueva_administracion_id })
+          body: JSON.stringify({ cliente: nuevo_cliente, vehiculo: nueva_vehiculo, destino: nueva_destino, fecha_salida: fechaSalidaSQL, fecha_llegada:fechaLlegadaSQL, estado:nueva_estado,administrador_id: nueva_administracion_id , producto:nuevo_producto_id})
         })
           .then(res => res.json())
           .then(data => {
@@ -745,16 +758,16 @@ function embarque_ingresar(){
   const fecha_salida = document.getElementById("fecha_salida").value;
   const fecha_llegada = document.getElementById("fecha_llegada").value;
   const vehiculo = document.getElementById("vehiculoSeleccion").value;
+  const producto_id = document.getElementById("ProductoSeleccion").value;
   const estado = document.getElementById("estado").value;
 
-
-  const salidaSQL = new Date(fecha_salida).toISOString().split("T")[0];
-  const llegadaSQL = new Date(fecha_llegada).toISOString().split("T")[0];
+  const salidaSQL = fecha_salida;
+  const llegadaSQL = fecha_llegada;
 
   fetch(URL_CATALOGO_EMBARQUES,{
     method: "POST",
     headers: {"Content-Type": "application/json"},
-    body: JSON.stringify({estado,destino, nombre_cliente,fecha_salida:salidaSQL ,fecha_llegada:llegadaSQL,vehiculo,Sesion_Persona})
+    body: JSON.stringify({estado,destino, nombre_cliente,fecha_salida:salidaSQL ,fecha_llegada:llegadaSQL,vehiculo,producto_id,Sesion_Persona})
   })
   .then (res => res.json())
   .then (respuesta => {
@@ -762,7 +775,7 @@ function embarque_ingresar(){
       // Si el backend devuelve el ID, úsalo. Si no, puedes generarlo temporalmente.
         const id = respuesta.id || generarIdTemporal();
         cargarembarques();
-        agregarFilaEmbarques(id,estado, destino, nombre_cliente, fecha_salida,fecha_llegada,vehiculo,Sesion_Persona);
+        agregarFilaEmbarques(id,estado, destino, nombre_cliente, fecha_salida,fecha_llegada,vehiculo,Sesion_Persona, producto_id);
         document.getElementById("embarques").reset();
         alert("embarque registrado correctamente");
     } else {
@@ -796,9 +809,15 @@ function cargarProductosSelect() {
       const select = document.getElementById("ProductoSeleccion");
       select.innerHTML = ""; // limpia opciones previas
 
+      const defaultOption = document.createElement("option");
+      defaultOption.textContent = "Seleccionar producto";
+      defaultOption.value = "";
+      select.appendChild(defaultOption);
+
       data.forEach(v => {
         const option = document.createElement("option");
-        option.value = v.id; // ID será la llave foránea
+        //option.value = v.id; // ID será la llave foránea
+        option.value = v.identificador;
         option.textContent = v.nombre_producto;
         select.appendChild(option);
       });
@@ -869,7 +888,7 @@ function cargarrecibos() {
 }
 
 function agregarEventosBotones_recibo() {
-  // Editar embarque
+  // Editar recibos
   document.querySelectorAll(".btn-editar-recibo").forEach(btn => {
     btn.addEventListener("click", e => {
       const id = e.target.closest("button").dataset.id;
@@ -880,15 +899,16 @@ function agregarEventosBotones_recibo() {
 
       const nueva_fecha = prompt("Nueva fecha:", fecha);
       const nueva_monto = prompt("Nuevo monto:", monto);
-      const nueva_embarque_id = prompt("Nueva embarque:",embarque_id );
+      const nuevo_embarque_id = prompt("Nuevo embarque:",embarque_id );
      
 
 
-      if (nueva_fecha && nueva_monto && nueva_embarque_id ) {
+      if (nueva_fecha && nueva_monto && nuevo_embarque_id ) {
+        const fechaSQL = new Date(nueva_fecha).toISOString().split("T")[0];
         fetch(`${URL_RECIBO}/${id}`, {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ fecha: nueva_fecha, monto: nueva_monto, embarque_id: nueva_embarque_id})
+          body: JSON.stringify({ fecha: fechaSQL, monto: nueva_monto, embarque_id: nuevo_embarque_id})
         })
           .then(res => res.json())
           .then(data => {
@@ -925,12 +945,19 @@ function recibo_ingresar(){
   const monto = document.getElementById("MontoRecibos").value;
   const fecha = document.getElementById("fechaRecibos").value;
 
-  const FechaSQL = new Date(fecha).toISOString().split("T")[0];
+  //const FechaSQL = new Date(fecha).toISOString().split("T")[0];
+  const fechaSQL = fecha.includes("T") ? fecha.split("T")[0] : fecha;
+
+  console.log("Datos que se enviarán:", {
+    fecha: fechaSQL,
+    monto,
+    embarque_id
+  });
 
   fetch(URL_CATALOGO_RECIBO,{
     method: "POST",
     headers: {"Content-Type": "application/json"},
-    body: JSON.stringify({fecha:FechaSQL,monto, embarque_id})
+    body: JSON.stringify({fecha:fechaSQL,monto, embarque_id: parseInt(embarque_id)})
   })
   .then (res => res.json())
   .then (respuesta => {

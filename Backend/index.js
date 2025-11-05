@@ -167,20 +167,20 @@ app.patch("/usuarios/:id", (req, res) => {
 //ingresar los embarques
 app.post("/embarque_ingresar", async (req, res) => {
   try {
-    const { estado,destino,nombre_cliente,fecha_salida,fecha_llegada,vehiculo,Sesion_Persona} = req.body;
+    const { estado,destino,nombre_cliente,fecha_salida,fecha_llegada,vehiculo,Sesion_Persona, producto_id} = req.body;
 
 
-    if (!estado || !destino || !nombre_cliente || !vehiculo || !fecha_salida || !fecha_llegada || !Sesion_Persona ) {
+    if (!estado || !destino || !nombre_cliente || !vehiculo || !fecha_salida || !fecha_llegada || !Sesion_Persona || !producto_id) {
 
       return res.status(400).json({ mensaje: "Faltan datos" });
     }
 
     const sql = `
-      INSERT INTO embarque (estado, destino, nombre_cliente, fecha_salida, fecha_llegada, vehiculo, administrador_id)
-      VALUES (?, ?, ?, ?, ?, ?, ?)
+      INSERT INTO embarque (estado, destino, nombre_cliente, fecha_salida, fecha_llegada, vehiculo, administrador_id, producto_id)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?)
     `;
 
-    db.query(sql, [estado,destino,nombre_cliente,fecha_salida,fecha_llegada,vehiculo,Sesion_Persona], async (err, results) => {
+    db.query(sql, [estado,destino,nombre_cliente,fecha_salida,fecha_llegada,vehiculo,Sesion_Persona,producto_id], async (err, results) => {
       if (err) {
             console.error('Error al insertar datos:', err);
             return res.status(500).json({ mensaje: 'Error al guardar los datos en la base de datos.' });
@@ -197,7 +197,7 @@ app.post("/embarque_ingresar", async (req, res) => {
 
 // Obtener todos los embarques registrados
 app.get("/embarque", (req, res) => {
-  const sql = "SELECT id,estado, destino, nombre_cliente,fecha_salida,fecha_llegada, vehiculo, administrador_id FROM embarque";
+  const sql = "SELECT id,estado, destino, nombre_cliente,fecha_salida,fecha_llegada, vehiculo, administrador_id, producto_id FROM embarque";
   db.query(sql, (err, results) => {
     if (err) {
       console.error(err);
@@ -224,7 +224,7 @@ app.delete("/embarque/:id", (req, res) => {
 // Editar embarque
 app.patch("/embarque/:id", (req, res) => {
   const { id } = req.params;
-  const { estado, destino, cliente ,fecha_salida,fecha_llegada, vehiculo, administrador_id } = req.body;
+  const { estado, destino, cliente ,fecha_salida,fecha_llegada, vehiculo, administrador_id, producto_id } = req.body;
 
   const campos = [];
   const valores = [];
@@ -261,6 +261,11 @@ app.patch("/embarque/:id", (req, res) => {
    if (administrador_id) {
     campos.push("administrador_id = ?");
     valores.push(administrador_id);
+  }
+  
+   if (producto_id) {
+    campos.push("producto_id = ?");
+    valores.push(producto_id);
   }
 
   if (campos.length === 0) {
