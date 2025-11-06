@@ -69,7 +69,7 @@
                 <h2><span id="contadorRecibos">0</span></h2>
               </div>
             </div>
-            <div class="col-md-4">
+            <div id="UsuariosActivos" class="col-md-4">
               <div class="card text-center p-4">
                 <i class="bi bi-people fs-1 text-warning"></i>
                 <h5>Usuarios Activos</h5>
@@ -100,14 +100,20 @@
               <label class="form-label">Fecha de salida</label>
               <input id="fecha_salida" type="date" class="form-control" />
             </div>
+
             <div class="col-md-3">
               <label class="form-label">Fecha de llegada</label>
               <input id="fecha_llegada" type="date" class="form-control" />
+
             </div>
 
              <div class="col-md-3">
               <label class="form-label">Estado</label>
-              <input id="estado" type="text" class="form-control" />
+              <select id="estado" class="form-select">
+                 <option value="pendiente">Pendiente</option>
+                 <option value="ruta">Ruta</option>
+                 <option value="entregado">Entregado</option>
+              </select>
             </div>
             
             <div class="col-md-6">
