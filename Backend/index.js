@@ -15,6 +15,14 @@ app.use(cors(
 }
 ));
 
+// Configuración de sesión
+app.use(session({
+  secret: "id de sesion",
+  resave: false,
+  saveUninitialized: true,
+  cookie: { secure: false } // poner true si usas HTTPS
+}));
+
 // Conexión a la base de datos
 const db = mysql.createConnection({
   host: process.env.HOST,
@@ -29,21 +37,42 @@ db.connect(err => {
   console.log("Conectado a MySQL");
 });
 
-// Configuración de sesión
-app.use(session({
-  secret: "id de sesion",
-  resave: false,
-  saveUninitialized: true,
-  cookie: { secure: false } // poner true si usas HTTPS
-}));
+//Iniciar sesión (LOGIN)
+app.post("/login", async (req, res) => {
+  try {
+    const { correo, contrasena } = req.body;
 
-/*console.log({
-  HOST: process.env.HOST,
-  USER: process.env.USER,
-  PASSWORD: process.env.PASSWORD,
-  DATABASE: process.env.DATABASE,
-  DB_PORT: process.env.DB_PORT
-});*/
+    if (!correo || !contrasena) {
+      return res.status(400).json({ mensaje: "Faltan datos" });
+    }
+
+    const sql = "SELECT * FROM ADMINISTRADOR_USUARIO WHERE correo_electronico = ?";
+    db.query(sql, [correo], async (err, results) => {
+      if (err) return res.status(500).json({ mensaje: "Error en la base de datos" });
+
+      if (results.length === 0) {
+        return res.status(401).json({ mensaje: "Correo no registrado" });
+      }
+
+      const user = results[0];
+      const match = await bcrypt.compare(contrasena, user.contrasena);
+
+
+      if (match) {
+        res.json({ mensaje: "Inicio de sesión exitoso", 
+          usuario: user.nombre,
+          rol: user.rol,
+          id: user.identificador
+        });
+      } else {
+        res.status(401).json({ mensaje: "Contraseña incorrecta" });
+      }
+    });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ mensaje: "Error interno del servidor" });
+  }
+});
 
 //Registrar un nuevo usuario
 app.post("/registro", async (req, res) => {
@@ -133,62 +162,25 @@ app.patch("/usuarios/:id", (req, res) => {
   });
 });
 
-//Iniciar sesión (LOGIN)
-app.post("/login", async (req, res) => {
-  try {
-    const { correo, contrasena } = req.body;
-
-    if (!correo || !contrasena) {
-      return res.status(400).json({ mensaje: "Faltan datos" });
-    }
-
-    const sql = "SELECT * FROM ADMINISTRADOR_USUARIO WHERE correo_electronico = ?";
-    db.query(sql, [correo], async (err, results) => {
-      if (err) return res.status(500).json({ mensaje: "Error en la base de datos" });
-
-      if (results.length === 0) {
-        return res.status(401).json({ mensaje: "Correo no registrado" });
-      }
-
-      const user = results[0];
-      const match = await bcrypt.compare(contrasena, user.contrasena);
-
-
-      if (match) {
-        res.json({ mensaje: "Inicio de sesión exitoso", 
-          usuario: user.nombre,
-          rol: user.rol,
-          id: user.identificador
-        });
-      } else {
-        res.status(401).json({ mensaje: "Contraseña incorrecta" });
-      }
-    });
-  } catch (error) {
-    console.error(error);
-    res.status(500).json({ mensaje: "Error interno del servidor" });
-  }
-});
-
 //--------------------------------------------------------------------------------------------------------------
 
 //ingresar los embarques
 app.post("/embarque_ingresar", async (req, res) => {
   try {
-    const { estado,destino,nombre_cliente,fecha_salida,fecha_llegada,vehiculo,Sesion_Persona} = req.body;
+    const { estado,destino,nombre_cliente,fecha_salida,fecha_llegada,vehiculo,Sesion_Persona, producto_id} = req.body;
 
 
-    if (!estado || !destino || !nombre_cliente || !vehiculo || !fecha_salida || !fecha_llegada || !Sesion_Persona ) {
+    if (!estado || !destino || !nombre_cliente || !vehiculo || !fecha_salida || !fecha_llegada || !Sesion_Persona || !producto_id) {
 
       return res.status(400).json({ mensaje: "Faltan datos" });
     }
 
     const sql = `
-      INSERT INTO embarque (estado, destino, nombre_cliente, fecha_salida, fecha_llegada, vehiculo, administrador_id)
-      VALUES (?, ?, ?, ?, ?, ?, ?)
+      INSERT INTO embarque (estado, destino, nombre_cliente, fecha_salida, fecha_llegada, vehiculo, administrador_id, producto_id)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?)
     `;
 
-    db.query(sql, [estado,destino,nombre_cliente,fecha_salida,fecha_llegada,vehiculo,Sesion_Persona], async (err, results) => {
+    db.query(sql, [estado,destino,nombre_cliente,fecha_salida,fecha_llegada,vehiculo,Sesion_Persona,producto_id], async (err, results) => {
       if (err) {
             console.error('Error al insertar datos:', err);
             return res.status(500).json({ mensaje: 'Error al guardar los datos en la base de datos.' });
@@ -205,7 +197,11 @@ app.post("/embarque_ingresar", async (req, res) => {
 
 // Obtener todos los embarques registrados
 app.get("/embarque", (req, res) => {
+<<<<<<< HEAD
   const sql = "SELECT id,estado, destino, nombre_cliente,DATE_FORMAT(fecha_salida, '%Y-%m-%d') AS fecha_salida,DATE_FORMAT(fecha_llegada, '%Y-%m-%d') AS fecha_llegada, vehiculo, administrador_id FROM embarque";
+=======
+  const sql = "SELECT id,estado, destino, nombre_cliente,fecha_salida,fecha_llegada, vehiculo, administrador_id, producto_id FROM embarque";
+>>>>>>> 53ea443a564a500af65877d7b162038d27e3aa2a
   db.query(sql, (err, results) => {
     if (err) {
       console.error(err);
@@ -232,7 +228,7 @@ app.delete("/embarque/:id", (req, res) => {
 // Editar embarque
 app.patch("/embarque/:id", (req, res) => {
   const { id } = req.params;
-  const { estado, destino, cliente ,fecha_salida,fecha_llegada, vehiculo, administrador_id } = req.body;
+  const { estado, destino, cliente ,fecha_salida,fecha_llegada, vehiculo, administrador_id, producto_id } = req.body;
 
   const campos = [];
   const valores = [];
@@ -269,6 +265,11 @@ app.patch("/embarque/:id", (req, res) => {
    if (administrador_id) {
     campos.push("administrador_id = ?");
     valores.push(administrador_id);
+  }
+  
+   if (producto_id) {
+    campos.push("producto_id = ?");
+    valores.push(producto_id);
   }
 
   if (campos.length === 0) {
@@ -309,11 +310,6 @@ app.get("/embarques_llaves_Producto", (req, res) => {
   });
 });
 
-
-
-
-
-
 //----------------------------------------------------------------------------------------
 
 app.post("/producto_ingresar", async (req, res) => {
@@ -352,7 +348,6 @@ app.get("/producto", (req, res) => {
   });
 });
 
-
 // Eliminar productos
 app.delete("/producto/:id", (req, res) => {
   const { id } = req.params;
@@ -366,9 +361,9 @@ app.delete("/producto/:id", (req, res) => {
   });
 });
 
-// Editar vehiculos
+// Editar productos
 app.patch("/producto/:id", (req, res) => {
-  const { identificador } = req.params;
+  const { id } = req.params;
   const { nombre_producto, cantidad,peso, administrador_id } = req.body;
 
   const campos = [];
@@ -396,7 +391,7 @@ app.patch("/producto/:id", (req, res) => {
     return res.status(400).json({ mensaje: "No hay campos para actualizar" });
   }
 
-  const sql = `UPDATE producto SET ${campos.join(", ")} WHERE identficador = ?`;
+  const sql = `UPDATE producto SET ${campos.join(", ")} WHERE identificador = ?`;
   valores.push(id);
 
   db.query(sql, valores, (err, result) => {
