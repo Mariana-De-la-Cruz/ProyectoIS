@@ -187,27 +187,46 @@ function cargarUsuarioCuenta(){
     .catch(err => console.error("Error al cargar tus datos:", err));
 }
 
+function editarMiCuenta() {
+  if (!Sesion_Persona) {
+    alert("No se detectó sesión activa.");
+    return;
+  }
+
+  abrirModalEdicion("miCuenta", {
+    id: Sesion_Persona,
+    nombre: document.getElementById("nombreUsuario").textContent || "",
+    correo: document.getElementById("correoUsuario").textContent || "",
+    password: "" //modificar contraseña
+  });
+}
+
 function editarUsuario_cuenta(){
   const id = Sesion_Persona;
   const nombre =document.getElementById("nombreUsuario").textContent;
   const correo = document.getElementById("correoUsuario").textContent;
 
-  const nuevoNombre = prompt("Nuevo nombre:", nombre);
-  const nuevoCorreo = prompt("Nuevo correo:", correo);
+   abrirModalEdicion("usuarios", {
+    id: id,
+    nombre: nombre,
+    correo: correo,
+    rol: rol
+  });
 
-      if (nuevoNombre && nuevoCorreo) {
-        fetch(`${URL_USUARIOS}/${id}`, {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ nombre: nuevoNombre, correo: nuevoCorreo , rol: rol_Persona})
-        })
-          .then(res => res.json())
-          .then(data => {
-            alert(data.mensaje);
-            cargarUsuarioCuenta();
-          })
-          .catch(err => console.error("Error al actualizar:", err));
-      }
+
+      // if (nuevoNombre && nuevoCorreo) {
+      //   fetch(`${URL_USUARIOS}/${id}`, {
+      //     method: "PATCH",
+      //     headers: { "Content-Type": "application/json" },
+      //     body: JSON.stringify({ nombre: nuevoNombre, correo: nuevoCorreo , rol: rol_Persona})
+      //   })
+      //     .then(res => res.json())
+      //     .then(data => {
+      //       alert(data.mensaje);
+      //       cargarUsuarioCuenta();
+      //     })
+      //     .catch(err => console.error("Error al actualizar:", err));
+      // }
 }
 
 // Carga usuarios registrados en la tabla
@@ -253,9 +272,7 @@ function agregarEventosBotones() {
       const correo = fila.children[2].innerText;
       const rol = fila.children[3].innerText;
 
-      const nuevoNombre = prompt("Nuevo nombre:", nombre);
-      const nuevoCorreo = prompt("Nuevo correo:", correo);
-      const nuevoRol = prompt("Nuevo rol (admin/usuario):", rol);
+      abrirModalEdicion("usuarios", { id, nombre, correo, rol });
 
       if (nuevoNombre && nuevoCorreo && nuevoRol) {
         fetch(`${URL_USUARIOS}/${id}`, {
@@ -379,9 +396,7 @@ function agregarEventosBotones_vehiculo() {
       const medidas = fila.children[2].innerText;
       const capacidad_carga = fila.children[3].innerText;
 
-      const nuevo_tipo = prompt("Nuevo tipo:", TIPO_Vehiculo);
-      const nuevas_medidas = prompt("Nuevas medidas:", medidas);
-      const nueva_capacidad = prompt("Nueva capacidad:", capacidad_carga);
+      abrirModalEdicion("vehiculos", { id, tipo_carro: TIPO_Vehiculo, medidas, capacidad_carga });
 
       if (nuevo_tipo && nuevas_medidas && nueva_capacidad) {
         fetch(`${URL_VEHICULOS}/${id}`, {
@@ -534,11 +549,17 @@ function agregarEventosBotones_producto() {
       const peso = fila.children[3].innerText;
       const administrador_id = fila.children[4].innerText;
 
-
-      const nuevo_nombre_producto = prompt("Nuevo nombre_producto:", nombre_producto);
+      /*const nuevo_nombre_producto = prompt("Nuevo nombre_producto:", nombre_producto);
       const nuevas_cantidad = prompt("Nuevas cantidad:", cantidad);
       const nueva_peso = prompt("Nueva peso:", peso);
-      const nueva_administrador_id = prompt("Nueva administrador_id:", administrador_id);
+      const nueva_administrador_id = prompt("Nueva administrador_id:", administrador_id);*/
+      abrirModalEdicion("productos", {
+        identificador,
+        nombre_producto,
+        cantidad,
+        peso,
+        administrador_id
+      });
 
       if (nuevo_nombre_producto && nuevas_cantidad && nueva_peso && nueva_administrador_id ) {
         fetch(`${URL_PRODUCTO}/${identificador}`, {
@@ -703,17 +724,26 @@ function agregarEventosBotones_embarque() {
       const administrador_id = fila.children[7].innerText;
       const producto_id = fila.children[8].innerText;
 
-      const nuevo_cliente = prompt("Nuevo cliente:", cliente);
-      const nueva_vehiculo = prompt("Nuevas vehiculo:", vehiculo);
-      const nueva_destino = prompt("Nueva destino:",destino );
-      const nueva_fecha_salida = prompt("Nueva fecha_salida:",fecha_salida );
-      const nueva_fecha_llegada = prompt("Nueva fecha_llegada:",fecha_llegada );
-      const nueva_estado = prompt("Nueva estado:",estado );
-      const nueva_administracion_id = prompt("Nueva edicion:",administrador_id );
-      const nuevo_producto_id = prompt("Nuevo producto:",producto_id);
+      abrirModalEdicion("embarques", {
+      id,
+      cliente,
+      vehiculo,
+      destino,
+      fecha_salida,
+      fecha_llegada,
+      estado,
+      administrador_id,
+      producto_id
+      });
 
-      const fechaSalidaSQL = nueva_fecha_salida.split("T")[0];
-      const fechaLlegadaSQL = nueva_fecha_llegada.split("T")[0];
+      // if (nueva_fecha_salida && nueva_fecha_llegada) {
+      //   const fechaSalidaSQL = nueva_fecha_salida.split("T")[0];
+      //   const fechaLlegadaSQL = nueva_fecha_llegada.split("T")[0];
+      //  }
+
+      const fechaSalidaSQL = fecha_salida;
+      const fechaLlegadaSQL = fecha_llegada;
+
 
       if (nuevo_cliente && nueva_vehiculo && nueva_destino && nueva_fecha_salida && nueva_fecha_llegada && nueva_estado && nueva_administracion_id  && nuevo_producto_id) {
         fetch(`${URL_EMBARQUES}/${id}`, {
@@ -897,11 +927,11 @@ function agregarEventosBotones_recibo() {
       const monto = fila.children[2].innerText;
       const embarque_id = fila.children[3].innerText;
 
-      const nueva_fecha = prompt("Nueva fecha:", fecha);
-      const nueva_monto = prompt("Nuevo monto:", monto);
-      const nuevo_embarque_id = prompt("Nuevo embarque:",embarque_id );
+      // const nueva_fecha = prompt("Nueva fecha:", fecha);
+      // const nueva_monto = prompt("Nuevo monto:", monto);
+      // const nuevo_embarque_id = prompt("Nuevo embarque:",embarque_id );
      
-
+      abrirModalEdicion("recibos", { id, fecha, monto, embarque_id });
 
       if (nueva_fecha && nueva_monto && nuevo_embarque_id ) {
         const fechaSQL = new Date(nueva_fecha).toISOString().split("T")[0];
@@ -992,6 +1022,244 @@ function cargarEmbarqueSelect() {
     })
     .catch(err => console.error("Error al cargar recibos:", err));
 }
+
+
+function abrirModalEdicion(modulo, datos) {
+  moduloActual = modulo;
+  registroActual = datos;
+
+  const form = document.getElementById("formEditar");
+  form.innerHTML = "";
+
+  switch (modulo) {
+    case "productos":
+      form.innerHTML = `
+        <div class="mb-3">
+          <label class="form-label">Nombre del producto</label>
+          <input type="text" id="edit_nombre_producto" class="form-control" value="${datos.nombre_producto}">
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Cantidad</label>
+          <input type="number" id="edit_cantidad" class="form-control" value="${datos.cantidad}">
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Peso</label>
+          <input type="text" id="edit_peso" class="form-control" value="${datos.peso}">
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Administrador ID</label>
+          <input type="number" id="edit_administrador_id" class="form-control" value="${datos.administrador_id}">
+        </div>`;
+      break;
+
+    case "vehiculos":
+      form.innerHTML = `
+        <div class="mb-3">
+          <label class="form-label">Tipo</label>
+          <input type="text" id="edit_tipo" class="form-control" value="${datos.tipo_carro}">
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Medidas</label>
+          <input type="text" id="edit_medidas" class="form-control" value="${datos.medidas}">
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Capacidad</label>
+          <input type="text" id="edit_capacidad" class="form-control" value="${datos.capacidad_carga}">
+        </div>`;
+      break;
+
+    case "usuarios":
+       form.innerHTML = `
+       <div class="mb-3">
+       <label class="form-label">Nombre</label>
+       <input type="text" id="edit_nombre" class="form-control" value="${datos.nombre}">
+       </div>
+       <div class="mb-3">
+      <label class="form-label">Correo</label>
+      <input type="email" id="edit_correo" class="form-control" value="${datos.correo}">
+      </div>
+      <div class="mb-3">
+      <label class="form-label">Contraseña</label>
+      <input type="password" id="edit_password" class="form-control"
+        placeholder="(dejar vacío si no se desea cambiar)">
+    </div>
+    <div class="mb-3">
+      <label class="form-label">Rol</label>
+      <select id="edit_rol" class="form-select">
+        <option value="admin" ${datos.rol === "admin" ? "selected" : ""}>Administrador</option>
+        <option value="user" ${datos.rol === "user" ? "selected" : ""}>Usuario</option>
+      </select>
+    </div>`;
+      break;
+
+    case "embarques":
+       form.innerHTML = `
+    <div class="mb-3">
+      <label class="form-label">Fecha de salida</label>
+      <input type="date" id="edit_fecha_salida" class="form-control"
+        value="${datos.fecha_salida ? datos.fecha_salida.split('T')[0] : ''}">
+    </div>
+    <div class="mb-3">
+      <label class="form-label">Fecha de llegada</label>
+      <input type="date" id="edit_fecha_llegada" class="form-control"
+        value="${datos.fecha_llegada ? datos.fecha_llegada.split('T')[0] : ''}">
+    </div>
+    <div class="mb-3">
+      <label class="form-label">Destino</label>
+      <input type="text" id="edit_destino" class="form-control" value="${datos.destino}">
+    </div>
+    <div class="mb-3">
+      <label class="form-label">Vehículo ID</label>
+      <input type="number" id="edit_vehiculo_id" class="form-control"
+        value="${datos.vehiculo_id || datos.vehiculo}">
+    </div>
+    <div class="mb-3">
+      <label class="form-label">Estado</label>
+      <input type="text" id="edit_estado" class="form-control" value="${datos.estado}">
+    </div>
+  `;
+      break;
+
+    case "recibos":
+      form.innerHTML = `
+        <div class="mb-3">
+          <label class="form-label">Fecha</label>
+          <input type="date" id="edit_fecha" class="form-control" value="${datos.fecha}">
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Monto</label>
+          <input type="number" id="edit_monto" class="form-control" value="${datos.monto}">
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Embarque ID</label>
+          <input type="number" id="edit_embarque_id" class="form-control" value="${datos.embarque_id}">
+        </div>`;
+      break;
+
+    case "miCuenta":
+        form.innerHTML = `
+    <div class="mb-3">
+      <label class="form-label">Nombre</label>
+      <input type="text" id="edit_nombre" class="form-control" value="${datos.nombre}">
+    </div>
+    <div class="mb-3">
+      <label class="form-label">Correo</label>
+      <input type="email" id="edit_correo" class="form-control" value="${datos.correo}">
+    </div>
+    <div class="mb-3">
+      <label class="form-label">Contraseña</label>
+      <input type="password" id="edit_password" class="form-control" placeholder="(dejar vacío si no desea cambiarla)">
+    </div>
+  `;
+      break;
+  }
+
+  console.log("🔍 Abriendo modal de módulo:", modulo);
+  const modal = new bootstrap.Modal(document.getElementById("modalEditar"));
+  modal.show();
+}
+
+document.getElementById("btnGuardarCambios").addEventListener("click", async () => {
+  let url = "";
+  let body = {};
+
+  switch (moduloActual) {
+    case "productos":
+      url = `${URL_PRODUCTO}/${registroActual.identificador}`;
+      body = {
+        nombre_producto: document.getElementById("edit_nombre_producto").value,
+        cantidad: document.getElementById("edit_cantidad").value,
+        peso: document.getElementById("edit_peso").value,
+        administrador_id: document.getElementById("edit_administrador_id").value
+      };
+      break;
+
+    case "vehiculos":
+      url = `${URL_VEHICULOS}/${registroActual.id}`;
+      body = {
+        tipo_carro: document.getElementById("edit_tipo").value,
+        medidas: document.getElementById("edit_medidas").value,
+        capacidad_carga: document.getElementById("edit_capacidad").value
+      };
+      break;
+
+    case "usuarios":
+        url = `${URL_USUARIOS}/${registroActual.id}`;
+  body = {
+    nombre: document.getElementById("edit_nombre").value,
+    correo: document.getElementById("edit_correo").value
+  };
+
+  const nueva_Password = document.getElementById("edit_password").value;
+        if (nueva_Password) {
+          body.password = nueva_Password;
+        }
+
+      break;
+
+    case "embarques":
+       url = `${URL_EMBARQUES}/${registroActual.id}`;
+       body = {
+       fecha_salida: document.getElementById("edit_fecha_salida").value,
+       fecha_llegada: document.getElementById("edit_fecha_llegada").value,
+       destino: document.getElementById("edit_destino").value,
+       vehiculo_id: document.getElementById("edit_vehiculo_id").value,
+       estado: document.getElementById("edit_estado").value
+  };
+      break;
+
+    case "recibos":
+      url = `${URL_RECIBO}/${registroActual.id}`;
+      body = {
+        fecha: document.getElementById("edit_fecha").value,
+        monto: document.getElementById("edit_monto").value,
+        embarque_id: document.getElementById("edit_embarque_id").value
+      };
+      break;
+
+    case "miCuenta":
+      url = `${URL_USUARIOS}/${Sesion_Persona}`;
+     body = {
+    nombre: document.getElementById("edit_nombre").value,
+    correo: document.getElementById("edit_correo").value
+  };
+  const nuevaPassword = document.getElementById("edit_password").value;
+  if (nuevaPassword) body.password = nuevaPassword; // solo se agrega si no está vacía
+      break;
+
+    default:
+      alert("No se reconoce el módulo.");
+      return;
+  }
+
+  try {
+    const res = await fetch(url, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body)
+    });
+
+    const data = await res.json();
+    alert(data.mensaje || "Registro actualizado correctamente");
+
+    // Cierra el modal
+    const modal = bootstrap.Modal.getInstance(document.getElementById("modalEditar"));
+    modal.hide();
+
+    // Recarga la tabla correspondiente
+    switch (moduloActual) {
+      case "productos": cargarProductos(); break;
+      case "vehiculos": cargarvehiculos(); break;
+      case "usuarios": cargarUsuarios(); break;
+      case "embarques": cargarembarques(); break;
+      case "recibos": cargarrecibos(); break;
+      case "miCuenta": cargarUsuarioCuenta(); break;
+    }
+  } catch (err) {
+    console.error("Error al actualizar:", err);
+    alert("Error al actualizar el registro.");
+  }
+});
 
 // Ejecutar la función automáticamente al cargar la página
 document.addEventListener("DOMContentLoaded", () => {

@@ -128,7 +128,7 @@ app.delete("/usuarios/:id", (req, res) => {
 // Editar usuarios
 app.patch("/usuarios/:id", (req, res) => {
   const { id } = req.params;
-  const { nombre, correo, rol } = req.body;
+  const { nombre, correo, rol, password } = req.body;
 
   const campos = [];
   const valores = [];
@@ -144,6 +144,12 @@ app.patch("/usuarios/:id", (req, res) => {
   if (rol) {
     campos.push("rol = ?");
     valores.push(rol);
+  }
+
+    if (password && password.trim() !== "") {
+    const hashed = bcrypt.hashSync(password, 10);
+    campos.push("contrasena = ?");
+    valores.push(hashed);
   }
 
   if (campos.length === 0) {
