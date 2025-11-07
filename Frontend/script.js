@@ -33,6 +33,11 @@ function mostrarModulosPorRol(rol) {
 }
 
 function logout() {
+<<<<<<< HEAD
+  localStorage.clear();
+  document.getElementById("dashboard").classList.add("d-none");
+  document.getElementById("loginScreen").classList.remove("d-none");
+=======
     const confirmar = confirm("¿Seguro que deseas cerrar sesión?");
   
   if (confirmar) {
@@ -41,6 +46,7 @@ function logout() {
     document.getElementById("loginScreen").classList.remove("d-none");
     alert("Sesión cerrada correctamente.");
   }
+>>>>>>> 53ea443a564a500af65877d7b162038d27e3aa2a
 }
 
 // Inicio de sesión
@@ -49,9 +55,14 @@ const URL = "http://localhost:3000/login";
 
 var Sesion_Persona = "";
 var rol_Persona ="";
+
+
+
 function login(){
   const correo = document.getElementById("correoLog").value;
   const contrasena = document.getElementById("contrasenaLog").value;
+
+  
 
   fetch(URL,{
     method: 'POST',
@@ -64,13 +75,16 @@ function login(){
 Sesion_Persona = respuesta.id;
 rol_Persona = respuesta.rol;
        // Guarda el rol temporalmente en el navegador
-      localStorage.setItem("rol", respuesta.rol);
+      localStorage.setItem("Sesion_Persona", respuesta.id);
+      localStorage.setItem("rol_Persona", respuesta.rol);
 
       // Muestra el dashboard
       showDashboard();
 
       // Aplica visibilidad según el rol
       mostrarModulosPorRol(respuesta.rol);
+      
+  document.getElementById("UsuariosActivos").classList.add("d-none");
 
       // Mostrar seccion inicial
       showSection("inicio");
@@ -78,7 +92,7 @@ cargarUsuarioCuenta();
       // Cargar usuarios solo si es admin
       if (respuesta.rol === "admin") {
       cargarUsuarios();
-
+      document.getElementById("UsuariosActivos").classList.remove("d-none");
       cargarvehiculos();
 
       cargarProductosSelect();
@@ -89,8 +103,7 @@ cargarUsuarioCuenta();
       cargarEmbarqueSelect();
 
       cargarProductos();
-
-
+      
       
   }
     } else {
@@ -785,14 +798,20 @@ function agregarEventosBotones_embarque() {
 function embarque_ingresar(){
   const destino = document.getElementById("destino").value;
   const nombre_cliente = document.getElementById("nombre_cliente").value;
-  const fecha_salida = document.getElementById("fecha_salida").value;
-  const fecha_llegada = document.getElementById("fecha_llegada").value;
+  const fecha_salida_1 = document.getElementById("fecha_salida").value;
+  const fecha_llegada_1 = document.getElementById("fecha_llegada").value;
   const vehiculo = document.getElementById("vehiculoSeleccion").value;
   const producto_id = document.getElementById("ProductoSeleccion").value;
   const estado = document.getElementById("estado").value;
 
+<<<<<<< HEAD
+
+  const salidaSQL = new Date(fecha_salida_1).toISOString().split("T")[0];
+  const llegadaSQL = new Date(fecha_llegada_1).toISOString().split("T")[0];
+=======
   const salidaSQL = fecha_salida;
   const llegadaSQL = fecha_llegada;
+>>>>>>> 53ea443a564a500af65877d7b162038d27e3aa2a
 
   fetch(URL_CATALOGO_EMBARQUES,{
     method: "POST",
@@ -975,6 +994,10 @@ function recibo_ingresar(){
   const monto = document.getElementById("MontoRecibos").value;
   const fecha = document.getElementById("fechaRecibos").value;
 
+<<<<<<< HEAD
+  const FechaSQL = new Date(fecha).toISOString().split("T")[0];
+  console.log(FechaSQL);
+=======
   //const FechaSQL = new Date(fecha).toISOString().split("T")[0];
   const fechaSQL = fecha.includes("T") ? fecha.split("T")[0] : fecha;
 
@@ -983,6 +1006,7 @@ function recibo_ingresar(){
     monto,
     embarque_id
   });
+>>>>>>> 53ea443a564a500af65877d7b162038d27e3aa2a
 
   fetch(URL_CATALOGO_RECIBO,{
     method: "POST",
@@ -1263,5 +1287,42 @@ document.getElementById("btnGuardarCambios").addEventListener("click", async () 
 
 // Ejecutar la función automáticamente al cargar la página
 document.addEventListener("DOMContentLoaded", () => {
+<<<<<<< HEAD
+  const sesion = localStorage.getItem("Sesion_Persona");
+  if (!sesion) {
+    // Si no hay sesión guardada, redirige al login
+    document.getElementById("dashboard").classList.add("d-none");
+    document.getElementById("loginScreen").classList.remove("d-none");
+    
+  } else {
+    // Si hay sesión, carga el resto del sistema
+    // Muestra el dashboard
+Sesion_Persona = localStorage.getItem("Sesion_Persona");
+rol_Persona = localStorage.getItem("rol_Persona");
+
+      showDashboard();
+
+      // Mostrar seccion inicial
+      showSection("inicio");
+
+cargarUsuarioCuenta();
+      // Cargar usuarios solo si es admin
+      if (localStorage.getItem("rol_Persona") === "admin") {
+      cargarUsuarios();
+
+      cargarvehiculos();
+
+      cargarProductosSelect();
+      cargarVehiculosSelect();
+      cargarembarques();
+
+      cargarrecibos();
+      cargarEmbarqueSelect();
+
+      cargarProductos();   
+  }
+  }
+=======
   console.log("Página lista");
+>>>>>>> 53ea443a564a500af65877d7b162038d27e3aa2a
 });

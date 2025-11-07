@@ -203,7 +203,11 @@ app.post("/embarque_ingresar", async (req, res) => {
 
 // Obtener todos los embarques registrados
 app.get("/embarque", (req, res) => {
+<<<<<<< HEAD
+  const sql = "SELECT id,estado, destino, nombre_cliente,DATE_FORMAT(fecha_salida, '%Y-%m-%d') AS fecha_salida,DATE_FORMAT(fecha_llegada, '%Y-%m-%d') AS fecha_llegada, vehiculo, administrador_id FROM embarque";
+=======
   const sql = "SELECT id,estado, destino, nombre_cliente,fecha_salida,fecha_llegada, vehiculo, administrador_id, producto_id FROM embarque";
+>>>>>>> 53ea443a564a500af65877d7b162038d27e3aa2a
   db.query(sql, (err, results) => {
     if (err) {
       console.error(err);
@@ -446,7 +450,7 @@ app.post("/recibo_ingresar", async (req, res) => {
 
 // Obtener todos los recibos registrados
 app.get("/recibo", (req, res) => {
-  const sql = "SELECT id,fecha, monto, embarque_id FROM recibo";
+  const sql = "SELECT id,DATE_FORMAT(fecha, '%Y-%m-%d') AS fecha, monto, embarque_id FROM recibo";
   db.query(sql, (err, results) => {
     if (err) {
       console.error(err);
