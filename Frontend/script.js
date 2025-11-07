@@ -33,11 +33,9 @@ function mostrarModulosPorRol(rol) {
 }
 
 function logout() {
-<<<<<<< HEAD
   localStorage.clear();
   document.getElementById("dashboard").classList.add("d-none");
   document.getElementById("loginScreen").classList.remove("d-none");
-=======
     const confirmar = confirm("¿Seguro que deseas cerrar sesión?");
   
   if (confirmar) {
@@ -46,7 +44,6 @@ function logout() {
     document.getElementById("loginScreen").classList.remove("d-none");
     alert("Sesión cerrada correctamente.");
   }
->>>>>>> 53ea443a564a500af65877d7b162038d27e3aa2a
 }
 
 // Inicio de sesión
@@ -804,14 +801,11 @@ function embarque_ingresar(){
   const producto_id = document.getElementById("ProductoSeleccion").value;
   const estado = document.getElementById("estado").value;
 
-<<<<<<< HEAD
 
   const salidaSQL = new Date(fecha_salida_1).toISOString().split("T")[0];
   const llegadaSQL = new Date(fecha_llegada_1).toISOString().split("T")[0];
-=======
-  const salidaSQL = fecha_salida;
-  const llegadaSQL = fecha_llegada;
->>>>>>> 53ea443a564a500af65877d7b162038d27e3aa2a
+  //const salidaSQL = fecha_salida;
+  //const llegadaSQL = fecha_llegada;
 
   fetch(URL_CATALOGO_EMBARQUES,{
     method: "POST",
@@ -994,10 +988,6 @@ function recibo_ingresar(){
   const monto = document.getElementById("MontoRecibos").value;
   const fecha = document.getElementById("fechaRecibos").value;
 
-<<<<<<< HEAD
-  const FechaSQL = new Date(fecha).toISOString().split("T")[0];
-  console.log(FechaSQL);
-=======
   //const FechaSQL = new Date(fecha).toISOString().split("T")[0];
   const fechaSQL = fecha.includes("T") ? fecha.split("T")[0] : fecha;
 
@@ -1006,7 +996,6 @@ function recibo_ingresar(){
     monto,
     embarque_id
   });
->>>>>>> 53ea443a564a500af65877d7b162038d27e3aa2a
 
   fetch(URL_CATALOGO_RECIBO,{
     method: "POST",
@@ -1287,7 +1276,6 @@ document.getElementById("btnGuardarCambios").addEventListener("click", async () 
 
 // Ejecutar la función automáticamente al cargar la página
 document.addEventListener("DOMContentLoaded", () => {
-<<<<<<< HEAD
   const sesion = localStorage.getItem("Sesion_Persona");
   if (!sesion) {
     // Si no hay sesión guardada, redirige al login
@@ -1322,7 +1310,5 @@ cargarUsuarioCuenta();
       cargarProductos();   
   }
   }
-=======
   console.log("Página lista");
->>>>>>> 53ea443a564a500af65877d7b162038d27e3aa2a
 });
