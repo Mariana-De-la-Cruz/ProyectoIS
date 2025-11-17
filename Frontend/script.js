@@ -1,13 +1,26 @@
 function showDashboard() {
-    document.getElementById("loginScreen").classList.add("d-none");
-    document.getElementById("dashboard").classList.remove("d-none");
+  
+  // EVITA que se abra el dashboard sin sesión
+  const sesion = localStorage.getItem("Sesion_Persona");
+  if (!sesion) return;
 
-    // Oculta todas las secciones del contenido al inicio
-    const sections = document.querySelectorAll(
+  document.getElementById("loginScreen").classList.add("d-none");
+  document.getElementById("dashboard").classList.remove("d-none");
+
+  const sections = document.querySelectorAll(
     "#inicio, #embarques, #recibos, #cuenta, #catalogo, #usuarios, #producto"
   );
   sections.forEach((sec) => sec.classList.add("d-none"));
 }
+  //   document.getElementById("loginScreen").classList.add("d-none");
+  //   document.getElementById("dashboard").classList.remove("d-none");
+
+  //   // Oculta todas las secciones del contenido al inicio
+  //   const sections = document.querySelectorAll(
+  //   "#inicio, #embarques, #recibos, #cuenta, #catalogo, #usuarios, #producto"
+  // );
+  // sections.forEach((sec) => sec.classList.add("d-none"));
+//}
 
 function showSection(sectionId) {
   const sections = document.querySelectorAll(
@@ -20,23 +33,20 @@ function showSection(sectionId) {
 
 // Validar el acceso a modulos dependiendo del rol del usuario
 function mostrarModulosPorRol(rol) {
-  const menuCatalogo = document.querySelector('a[onclick*="catalogo"]');
-  const menuUsuarios = document.querySelector('a[onclick*="usuarios"]');
+    const menuUsuarios = document.getElementById("menuUsuarios");
+
+  if (!menuUsuarios) return; // si el menú aún no existe, no hacer nada
 
   if (rol === "admin") {
-    menuCatalogo.style.display = "block";
-    menuUsuarios.style.display = "block";
+    menuUsuarios.classList.remove("d-none");
   } else {
-    /*menuCatalogo.style.display = "none";*/
-    menuUsuarios.style.display = "none";
+    menuUsuarios.classList.add("d-none");
   }
 }
 
 function logout() {
   localStorage.clear();
-  document.getElementById("dashboard").classList.add("d-none");
-  document.getElementById("loginScreen").classList.remove("d-none");
-    const confirmar = confirm("¿Seguro que deseas cerrar sesión?");
+  const confirmar = confirm("¿Seguro que deseas cerrar sesión?");
   
   if (confirmar) {
     localStorage.removeItem("rol");
@@ -59,8 +69,6 @@ function login(){
   const correo = document.getElementById("correoLog").value;
   const contrasena = document.getElementById("contrasenaLog").value;
 
-  
-
   fetch(URL,{
     method: 'POST',
     headers: {'Content-Type': 'application/json'},
@@ -80,29 +88,25 @@ rol_Persona = respuesta.rol;
 
       // Aplica visibilidad según el rol
       mostrarModulosPorRol(respuesta.rol);
-      
-  document.getElementById("UsuariosActivos").classList.add("d-none");
-
-      // Mostrar seccion inicial
       showSection("inicio");
-cargarUsuarioCuenta();
-      // Cargar usuarios solo si es admin
-      if (respuesta.rol === "admin") {
-      cargarUsuarios();
-      document.getElementById("UsuariosActivos").classList.remove("d-none");
-      cargarvehiculos();
+      cargarUsuarioCuenta();
 
-      cargarProductosSelect();
-      cargarVehiculosSelect();
-      cargarembarques();
+          // Cargar usuarios solo si es admin
+        if (rol_Persona === "admin") {
+          document.getElementById("UsuariosActivos").classList.remove("d-none");
+        cargarUsuarios();
+        cargarvehiculos();
+        cargarProductosSelect();
+        cargarVehiculosSelect();
+        cargarembarques();
+        cargarrecibos();
+        cargarEmbarqueSelect();
+        cargarProductos();
+}
+else{
+   document.getElementById("UsuariosActivos").classList.add("d-none");
+}
 
-      cargarrecibos();
-      cargarEmbarqueSelect();
-
-      cargarProductos();
-      
-      
-  }
     } else {
       alert(respuesta.mensaje);
     }
@@ -160,16 +164,6 @@ function agregarFilaUsuario(id, nombre, correo, rol) {
     </td>
   `;
 
-  // Botón de editar
-  /*fila.querySelector(".editar").addEventListener("click", () => {
-    editarUsuario(id, nombre, correo, rol);
-  });
-
-  // Botón de eliminar
-  fila.querySelector(".eliminar").addEventListener("click", () => {
-    eliminarUsuario(id);
-  });*/
-
   tabla.appendChild(fila);
 }
 
@@ -222,21 +216,6 @@ function editarUsuario_cuenta(){
     correo: correo,
     rol: rol
   });
-
-
-      // if (nuevoNombre && nuevoCorreo) {
-      //   fetch(`${URL_USUARIOS}/${id}`, {
-      //     method: "PATCH",
-      //     headers: { "Content-Type": "application/json" },
-      //     body: JSON.stringify({ nombre: nuevoNombre, correo: nuevoCorreo , rol: rol_Persona})
-      //   })
-      //     .then(res => res.json())
-      //     .then(data => {
-      //       alert(data.mensaje);
-      //       cargarUsuarioCuenta();
-      //     })
-      //     .catch(err => console.error("Error al actualizar:", err));
-      // }
 }
 
 // Carga usuarios registrados en la tabla
@@ -347,16 +326,6 @@ function agregarFilaVehiculo(id, tipo_carro, medidas, capacidad) {
     </td>
   `;
 
-  // Botón de editar
-  /*fila.querySelector(".editar").addEventListener("click", () => {
-    editarUsuario(id, nombre, correo, rol);
-  });
-
-  // Botón de eliminar
-  fila.querySelector(".eliminar").addEventListener("click", () => {
-    eliminarUsuario(id);
-  });*/
-
   tabla.appendChild(fila);
 }
 
@@ -402,26 +371,11 @@ function agregarEventosBotones_vehiculo() {
     btn.addEventListener("click", e => {
       const id = e.target.closest("button").dataset.id;
       const fila = e.target.closest("tr");
-      const TIPO_Vehiculo = fila.children[1].innerText;
+      const tipo_carro = fila.children[1].innerText;
       const medidas = fila.children[2].innerText;
       const capacidad_carga = fila.children[3].innerText;
 
-      abrirModalEdicion("vehiculos", { id, tipo_carro: TIPO_Vehiculo, medidas, capacidad_carga });
-
-      if (nuevo_tipo && nuevas_medidas && nueva_capacidad) {
-        fetch(`${URL_VEHICULOS}/${id}`, {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ TIPO_Vehiculo: nuevo_tipo, medidas: nuevas_medidas, capacidad_carga: nueva_capacidad })
-        })
-          .then(res => res.json())
-          .then(data => {
-            alert(data.mensaje);
-            cargarvehiculos();
-            cargarVehiculosSelect();
-          })
-          .catch(err => console.error("Error al actualizar:", err));
-      }
+      abrirModalEdicion("vehiculos", { id, tipo_carro, medidas, capacidad_carga });
     });
   });
 
@@ -498,16 +452,6 @@ function agregarFilaProducto(identificador, nombre_producto, cantidad, peso,Sesi
     </td>
   `;
 
-  // Botón de editar
-  /*fila.querySelector(".editar").addEventListener("click", () => {
-    editarUsuario(id, nombre, correo, rol);
-  });
-
-  // Botón de eliminar
-  fila.querySelector(".eliminar").addEventListener("click", () => {
-    eliminarUsuario(id);
-  });*/
-
   tabla.appendChild(fila);
 }
 
@@ -559,10 +503,6 @@ function agregarEventosBotones_producto() {
       const peso = fila.children[3].innerText;
       const administrador_id = fila.children[4].innerText;
 
-      /*const nuevo_nombre_producto = prompt("Nuevo nombre_producto:", nombre_producto);
-      const nuevas_cantidad = prompt("Nuevas cantidad:", cantidad);
-      const nueva_peso = prompt("Nueva peso:", peso);
-      const nueva_administrador_id = prompt("Nueva administrador_id:", administrador_id);*/
       abrirModalEdicion("productos", {
         identificador,
         nombre_producto,
@@ -607,9 +547,6 @@ function agregarEventosBotones_producto() {
   });
 }
 
-
-
-
 function producto_ingresar(){
   const nombre_producto = document.getElementById("NombreProducto").value;
   const cantidad = document.getElementById("CantidadProducto").value;
@@ -636,8 +573,6 @@ function producto_ingresar(){
   })
   .catch(err => console.error('Hubo un problema al ingresar el vehiculo', err));
 }
-
-
 
 
 //----------------------------------------------------------------------------------------------------------------------------------
@@ -746,11 +681,6 @@ function agregarEventosBotones_embarque() {
       producto_id
       });
 
-      // if (nueva_fecha_salida && nueva_fecha_llegada) {
-      //   const fechaSalidaSQL = nueva_fecha_salida.split("T")[0];
-      //   const fechaLlegadaSQL = nueva_fecha_llegada.split("T")[0];
-      //  }
-
       const fechaSalidaSQL = fecha_salida;
       const fechaLlegadaSQL = fecha_llegada;
 
@@ -790,8 +720,6 @@ function agregarEventosBotones_embarque() {
 }
 
 
-
-
 function embarque_ingresar(){
   const destino = document.getElementById("destino").value;
   const nombre_cliente = document.getElementById("nombre_cliente").value;
@@ -804,8 +732,6 @@ function embarque_ingresar(){
 
   const salidaSQL = new Date(fecha_salida_1).toISOString().split("T")[0];
   const llegadaSQL = new Date(fecha_llegada_1).toISOString().split("T")[0];
-  //const salidaSQL = fecha_salida;
-  //const llegadaSQL = fecha_llegada;
 
   fetch(URL_CATALOGO_EMBARQUES,{
     method: "POST",
@@ -818,6 +744,7 @@ function embarque_ingresar(){
       // Si el backend devuelve el ID, úsalo. Si no, puedes generarlo temporalmente.
         const id = respuesta.id || generarIdTemporal();
         cargarembarques();
+        cargarEmbarqueSelect();
         agregarFilaEmbarques(id,estado, destino, nombre_cliente, fecha_salida,fecha_llegada,vehiculo,Sesion_Persona, producto_id);
         document.getElementById("embarques").reset();
         alert("embarque registrado correctamente");
@@ -940,9 +867,6 @@ function agregarEventosBotones_recibo() {
       const monto = fila.children[2].innerText;
       const embarque_id = fila.children[3].innerText;
 
-      // const nueva_fecha = prompt("Nueva fecha:", fecha);
-      // const nueva_monto = prompt("Nuevo monto:", monto);
-      // const nuevo_embarque_id = prompt("Nuevo embarque:",embarque_id );
      
       abrirModalEdicion("recibos", { id, fecha, monto, embarque_id });
 
@@ -1167,7 +1091,7 @@ function abrirModalEdicion(modulo, datos) {
       break;
   }
 
-  console.log("🔍 Abriendo modal de módulo:", modulo);
+  console.log("Abriendo modal de módulo:", modulo);
   const modal = new bootstrap.Modal(document.getElementById("modalEditar"));
   modal.show();
 }
@@ -1200,7 +1124,8 @@ document.getElementById("btnGuardarCambios").addEventListener("click", async () 
         url = `${URL_USUARIOS}/${registroActual.id}`;
   body = {
     nombre: document.getElementById("edit_nombre").value,
-    correo: document.getElementById("edit_correo").value
+    correo: document.getElementById("edit_correo").value,
+    rol: document.getElementById("edit_rol").value 
   };
 
   const nueva_Password = document.getElementById("edit_password").value;
@@ -1255,6 +1180,12 @@ document.getElementById("btnGuardarCambios").addEventListener("click", async () 
     const data = await res.json();
     alert(data.mensaje || "Registro actualizado correctamente");
 
+    // edita el rol
+    if (registroActual.id == localStorage.getItem("Sesion_Persona")) {
+  localStorage.setItem("rol_Persona", document.getElementById("edit_rol").value);
+  mostrarModulosPorRol(document.getElementById("edit_rol").value);
+}
+
     // Cierra el modal
     const modal = bootstrap.Modal.getInstance(document.getElementById("modalEditar"));
     modal.hide();
@@ -1274,41 +1205,42 @@ document.getElementById("btnGuardarCambios").addEventListener("click", async () 
   }
 });
 
-// Ejecutar la función automáticamente al cargar la página
 document.addEventListener("DOMContentLoaded", () => {
   const sesion = localStorage.getItem("Sesion_Persona");
+
+  //Si NO hay sesión, regresar al login
   if (!sesion) {
-    // Si no hay sesión guardada, redirige al login
     document.getElementById("dashboard").classList.add("d-none");
     document.getElementById("loginScreen").classList.remove("d-none");
-    
-  } else {
-    // Si hay sesión, carga el resto del sistema
-    // Muestra el dashboard
-Sesion_Persona = localStorage.getItem("Sesion_Persona");
-rol_Persona = localStorage.getItem("rol_Persona");
-
-      showDashboard();
-
-      // Mostrar seccion inicial
-      showSection("inicio");
-
-cargarUsuarioCuenta();
-      // Cargar usuarios solo si es admin
-      if (localStorage.getItem("rol_Persona") === "admin") {
-      cargarUsuarios();
-
-      cargarvehiculos();
-
-      cargarProductosSelect();
-      cargarVehiculosSelect();
-      cargarembarques();
-
-      cargarrecibos();
-      cargarEmbarqueSelect();
-
-      cargarProductos();   
+    return; 
   }
+
+  //Si hay sesión, cargar todo lo demás
+  Sesion_Persona = localStorage.getItem("Sesion_Persona");
+  rol_Persona = localStorage.getItem("rol_Persona");
+
+  showDashboard();
+  mostrarModulosPorRol(rol_Persona);
+  showSection("inicio");
+  cargarUsuarioCuenta();
+
+  //Ocultar SIEMPRE UsuariosActivos al inicio
+  document.getElementById("UsuariosActivos").classList.add("d-none");
+
+  //Si es admin, mostrar y cargar usuarios registrados
+  if (rol_Persona === "admin") {
+    document.getElementById("UsuariosActivos").classList.remove("d-none");
+    cargarUsuarios();
   }
+
+  //Datos visibles para TODOS los roles
+  cargarvehiculos();
+  cargarProductosSelect();
+  cargarVehiculosSelect();
+  cargarembarques();
+  cargarrecibos();
+  cargarEmbarqueSelect();
+  cargarProductos();
+
   console.log("Página lista");
 });

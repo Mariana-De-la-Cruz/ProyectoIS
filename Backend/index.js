@@ -203,7 +203,7 @@ app.post("/embarque_ingresar", async (req, res) => {
 
 // Obtener todos los embarques registrados
 app.get("/embarque", (req, res) => {
-  const sql = "SELECT id,estado, destino, nombre_cliente,DATE_FORMAT(fecha_salida, '%Y-%m-%d') AS fecha_salida,DATE_FORMAT(fecha_llegada, '%Y-%m-%d') AS fecha_llegada, vehiculo, administrador_id FROM embarque";
+  const sql = "SELECT id,estado, destino, nombre_cliente,DATE_FORMAT(fecha_salida, '%Y-%m-%d') AS fecha_salida,DATE_FORMAT(fecha_llegada, '%Y-%m-%d') AS fecha_llegada, vehiculo, administrador_id, producto_id FROM embarque";
   //const sql = "SELECT id,estado, destino, nombre_cliente,fecha_salida,fecha_llegada, vehiculo, administrador_id, producto_id FROM embarque";
   db.query(sql, (err, results) => {
     if (err) {
@@ -513,14 +513,14 @@ app.patch("/recibo/:id", (req, res) => {
 //catalogo de vehiculos
 app.post("/catalogo_V", async (req, res) => {
   try {
-    const {TIPO_Vehiculo,medidas,capacidad} = req.body;
+    const {tipo_carro,medidas,capacidad} = req.body;
 
-    if (!TIPO_Vehiculo || !medidas || !capacidad) {
+    if (!tipo_carro || !medidas || !capacidad) {
       return res.status(400).json({ mensaje: "Faltan datos" });
     }
 
     const sql = "INSERT INTO CATALOGO_VEHICULOS (tipo_carro,medidas,capacidad_carga) VALUES (?, ?, ?)";
-    db.query(sql, [TIPO_Vehiculo,medidas,capacidad], async (err, results) => {
+    db.query(sql, [tipo_carro,medidas,capacidad], async (err, results) => {
       if (err) {
             console.error('Error al insertar datos:', err);
             return res.status(500).json({ mensaje: 'Error al guardar los datos en la base de datos.' });
@@ -548,30 +548,21 @@ app.get("/vehiculos", (req, res) => {
 });
 
 
-// Eliminar usuarios
-app.delete("/vehiculos/:id", (req, res) => {
-  const { id } = req.params;
-  const sql = "DELETE FROM CATALOGO_VEHICULOS WHERE id = ?";
-  db.query(sql, [id], (err, result) => {
-    if (err) {
-      console.error(err);
-      return res.status(500).json({ mensaje: "Error al eliminar el vehiculo" });
-    }
-    res.json({ mensaje: "Vehiculo eliminado correctamente" });
-  });
-});
-
-// Editar vehiculos
+// Edita vehiculos
 app.patch("/vehiculos/:id", (req, res) => {
   const { id } = req.params;
-  const { TIPO_Vehiculo, medidas, capacidad_carga } = req.body;
+  let { tipo_carro, medidas, capacidad_carga } = req.body;
+
+  tipo_carro = tipo_carro ? tipo_carro.trim() : "";
+  medidas = medidas ? medidas.trim() : "";
+  capacidad_carga = capacidad_carga ? capacidad_carga.trim() : "";
 
   const campos = [];
   const valores = [];
 
-  if (TIPO_Vehiculo) {
+  if (tipo_carro) {
     campos.push("tipo_carro = ?");
-    valores.push(TIPO_Vehiculo);
+    valores.push(tipo_carro);
   }
   if (medidas) {
     campos.push("medidas = ?");
@@ -589,15 +580,33 @@ app.patch("/vehiculos/:id", (req, res) => {
   const sql = `UPDATE CATALOGO_VEHICULOS SET ${campos.join(", ")} WHERE id = ?`;
   valores.push(id);
 
-  db.query(sql, valores, (err, result) => {
-    if (err) {
-      console.error(err);
-      return res.status(500).json({ mensaje: "Error al actualizar el vehiculo" });
-    }
-    res.json({ mensaje: "vehiculo actualizado correctamente" });
+  db.query(sql, valores, (err) => {
+  if (err) {
+    console.error(err);
+    return res.status(500).json({ mensaje: "Error al actualizar el vehiculo" });
+  }
+  res.status(200).json({ mensaje: "vehiculo actualizado correctamente" });
   });
 });
 
+//Eliminar vehiculos
+app.delete("/vehiculos/:id", (req, res) => {
+  const { id } = req.params;
+
+  const sql = "DELETE FROM CATALOGO_VEHICULOS WHERE id = ?";
+  db.query(sql, [id], (err, result) => {
+    if (err) {
+      console.error("Error al eliminar el vehículo:", err);
+      return res.status(500).json({ mensaje: "Error al eliminar el vehículo" });
+    }
+
+    if (result.affectedRows === 0) {
+      return res.status(404).json({ mensaje: "Vehículo no encontrado" });
+    }
+
+    res.json({ mensaje: "Vehículo eliminado correctamente" });
+  });
+});
 
 //----------------------------------------------------------------------------------------
 
